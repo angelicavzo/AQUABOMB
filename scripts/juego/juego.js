@@ -4,11 +4,13 @@ const TIEMPO_TOTAL_SEGUNDOS = 3 * TIEMPO_MODULO_SEGUNDOS;
 const MODULOS = ["numeros", "cables", "serial"];
 const NOMBRE_MODULO = { numeros: "Números", cables: "Cables", serial: "Código serial" };
 const $ = id => document.getElementById(id);
+// La plantilla de la bomba tiene 5 cuadritos para números: siempre se generan 5
+GENERADORES.numeros = () => Array.from({ length: 5 }, () => rnd(1, 30));
 const mmss = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
- 
+
 const estado = { lenguaje: null, partida: [], activo: 0, tModulo: 0, tTotal: 0, reloj: null, pistas: 0, ultima: null, errorLinea: null, fin: true };
 const editor = $("editor");
- 
+
 // ---------- inicio y fin ----------
 function iniciar(lenguaje) {
   clearInterval(estado.reloj);
@@ -21,62 +23,140 @@ function iniciar(lenguaje) {
   estado.tTotal = TIEMPO_TOTAL_SEGUNDOS; estado.tModulo = TIEMPO_MODULO_SEGUNDOS;
   $("inicio").classList.add("oculto"); $("fin").classList.add("oculto");
   const nom = lenguaje === "python" ? "Python" : "C";
-  $("etiquetaLenguaje").textContent = nom;
   $("tituloEjemplos").textContent = `Ejemplos de ${nom}`;
   $("tabLenguaje").textContent = nom;
+  $("panelCompilacion").classList.add("oculto");
   renderBloques(); renderBomba(); cargarModulo();
   alix("Soy Alix. Lee la consigna, mira el ejemplo de al lado y escribe tu código. Tienes dos minutos por módulo.");
   estado.reloj = setInterval(tic, 1000);
 }
 function tic() {
   estado.tModulo--; estado.tTotal--;
-  if (estado.tModulo === 30) alix("Quedan 30 segundos. Ejecuta lo que llevas para ver qué sale.");
+  if (estado.tModulo === 30) alix("Quedan 30 segundos. Ejecuta lo que llevas para ver qué sale.", "alerta");
   if (estado.tModulo <= 0 || estado.tTotal <= 0) return terminar(false);
   renderRelojes();
 }
 function terminar(gano) {
   clearInterval(estado.reloj); estado.fin = true; renderRelojes();
+  alix(gano ? "¡Lo lograste! Desactivaste los tres módulos." : "Esta vez no alcanzó el tiempo. Inténtalo de nuevo.", gano ? "alegre" : "alerta");
   $("textoFin").textContent = gano ? "¡Lo lograste! Desactivaste los tres módulos." : "💥 ¡BOOM! Esta vez no alcanzó el tiempo. En la próxima partida las reglas serán otras.";
   $("fin").classList.remove("oculto");
 }
- 
+
 // ---------- panel izquierdo (bomba) ----------
 function renderRelojes() {
   $("tiempoTotal").textContent = mmss(Math.max(0, estado.tTotal));
   $("tiempoModulo").textContent = mmss(Math.max(0, estado.tModulo));
-  $("tiempoModulo").classList.toggle("urgente", estado.tModulo <= 30);
+  $("tiempoModulo").classList.toggle("urgente", !estado.fin && estado.tModulo <= 30);
 }
 function pintarDatos(p) {
   if (p.m === "numeros") return p.datos.map(n => `<span class="numero">${n}</span>`).join("");
-  if (p.m === "cables") return p.datos.map(c => `<span class="cable" style="--color:${COLORES_CSS[c.color]}"><i></i>ID ${c.codigo}</span>`).join("");
+  if (p.m === "cables") return p.datos.map((c, i) => dibujarCable(COLORES_CSS[c.color], c.codigo, c.color, i)).join("");
   return `<span class="serial">${p.datos}</span>`;
+}
+// Cada módulo tiene su recuadro fijo en el HTML: #mod-numeros, #mod-cables, #mod-serial
+// Dibuja un cable "incrustado" en la bomba: sale de un enchufe metálico arriba, baja recto
+// y entra en otro enchufe abajo. Tiene sombra sobre el panel y una etiqueta de cartón con el número.
+function dibujarCable(color, codigo, nombreColor, i) {
+  const giro = 0;                                          // inclinación de la etiqueta (0 = derecha)
+  const enchufe = y => `
+    <rect x="5" y="${y}" width="26" height="13" rx="4" fill="url(#metalCable)" stroke="#111522" stroke-width="2"/>
+    <circle cx="9" cy="${y + 6.5}" r="1.3" fill="#3a4258"/><circle cx="27" cy="${y + 6.5}" r="1.3" fill="#3a4258"/>
+    <ellipse cx="18" cy="${y + 6.5}" rx="6.5" ry="3.2" fill="#0b0e18"/>`;
+  const casquillo = y => `<rect x="11.5" y="${y}" width="13" height="6" rx="1.5" fill="#d7dbe4" stroke="#111522" stroke-width="1.6"/>`;
+  return `<span class="cable" title="cable ${nombreColor}">
+  <svg viewBox="-2 0 40 124" aria-hidden="true">
+    <defs><linearGradient id="metalCable" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b9c0cf"/><stop offset=".5" stop-color="#7e879c"/><stop offset="1" stop-color="#5b6377"/>
+    </linearGradient></defs>
+    <path d="M21.5 18 L21.5 110" stroke="#00000059" stroke-width="13" stroke-linecap="round"/>
+    ${enchufe(2)}${enchufe(108)}
+    <path d="M18 18 L18 108" stroke="#111522" stroke-width="14"/>
+    <path d="M18 18 L18 108" stroke="${color}" stroke-width="10"/>
+    <path d="M15.5 20 L15.5 106" stroke="#ffffff80" stroke-width="2.4" stroke-linecap="round"/>
+    ${casquillo(14)}${casquillo(103)}
+    <g transform="translate(18 60) rotate(${giro})">
+      <path d="M0 -26 L0 -14" stroke="#e8e2d0" stroke-width="1.6"/>
+      <path d="M-14 -9 L-7 -16 L7 -16 L14 -9 L14 17 L-14 17 Z" fill="#eab676" stroke="#3b2a14" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="0" cy="-10" r="2.2" fill="#3b2a14"/>
+      <text x="0" y="11" text-anchor="middle" class="numeroCable">${codigo}</text>
+    </g>
+  </svg></span>`;
+}
+// Candado (assets/candado.png): uno por módulo, partido en dos mitades para poder romperlo
+function obtenerCandado(slot) {
+  let c = slot.querySelector(".candado");
+  if (!c) {
+    c = document.createElement("span");
+    c.className = "candado";
+    c.innerHTML = '<i class="mitad izq"></i><i class="mitad der"></i>';
+    slot.appendChild(c);
+  }
+  return c;
+}
+// Efecto al desbloquear: el candado se sacude, se parte en dos, las mitades caen y se desvanecen,
+// y después aparecen los datos del módulo
+function romperCandado(slot, candado) {
+  candado.classList.remove("visible");
+  candado.classList.add("rompiendo");
+  slot.classList.add("revelando");
+  setTimeout(() => { candado.classList.remove("rompiendo"); slot.classList.remove("revelando"); }, 1500);
 }
 function renderBomba() {
   renderRelojes();
-  $("modulos").innerHTML = estado.partida.map((p, i) =>
-    `<div class="modulo ${i === estado.activo ? "activo" : ""} ${p.resuelto ? "resuelto" : ""}">
-       <h3>${NOMBRE_MODULO[p.m]}</h3><div class="datos">${pintarDatos(p)}</div></div>`).join("");
+  estado.partida.forEach((p, i) => {
+    const slot = $("mod-" + p.m);
+    slot.classList.toggle("activo", i === estado.activo && !p.resuelto);
+    slot.classList.toggle("resuelto", p.resuelto);
+    // Bloqueado: todavía no le toca (ni está activo ni resuelto). Se desbloquea al ganar el anterior.
+    const bloqueado = !p.resuelto && i !== estado.activo;
+    const estabaBloqueado = slot.classList.contains("bloqueado");
+    slot.classList.toggle("bloqueado", bloqueado);
+    slot.querySelector(".datos").innerHTML = pintarDatos(p);
+    const candado = obtenerCandado(slot);
+    if (estabaBloqueado && !bloqueado) romperCandado(slot, candado);   // se acaba de desbloquear
+    else candado.classList.toggle("visible", bloqueado);
+  });
   $("restantes").textContent = `${estado.partida.filter(p => !p.resuelto).length} / 3`;
 }
-function alix(texto) { $("alix").textContent = texto; }
- 
+// cara: "neutral" | "alerta" | "alegre" | "concentrada"  (cambia la imagen de Alix)
+function alix(texto, cara = "neutral") {
+  $("alix").textContent = texto;
+  $("alixPersonaje").dataset.cara = cara;
+}
+
 // ---------- panel de instrucciones ----------
 function moduloActivo() { return estado.partida[estado.activo]; }
+// Ejemplo con un comentario arriba que explica qué resuelve y en qué se diferencia del reto.
+// Las líneas de comentario (# en Python, // en C) se resaltan en otro color.
+function pintarEjemplo(regla) {
+  const marca = estado.lenguaje === "python" ? "#" : "//";
+  const encabezado = regla.trata ? `${marca} EJEMPLO: ${regla.trata[0]}\n${marca} ${regla.trata[1]}\n\n` : "";
+  const texto = encabezado + regla.ejemplo[estado.lenguaje];
+  const escapar = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return texto.split("\n").map(linea => {
+    const l = escapar(linea), limpio = linea.trim();
+    if (limpio.startsWith("# EJEMPLO") || limpio.startsWith("// EJEMPLO")) return `<span class="ejTitulo">${l}</span>`;
+    if (limpio.startsWith("#") || limpio.startsWith("//")) return `<span class="ejComentario">${l}</span>`;
+    return l;
+  }).join("\n");
+}
 function cargarModulo() {
   const p = moduloActivo();
   estado.pistas = 0; estado.errorLinea = null;
-  $("nombreModulo").textContent = NOMBRE_MODULO[p.m];
+  $("nombreModulo").textContent = "Módulo: " + NOMBRE_MODULO[p.m];
   $("consigna").textContent = p.regla.consigna;
   $("consejos").innerHTML = p.regla.consejos.map(c => `<li>${c}</li>`).join("");
-  $("ejemplo").textContent = p.regla.ejemplo[estado.lenguaje];
+  $("ejemplo").innerHTML = pintarEjemplo(p.regla);
+  renderBloques();   // los bloques se adaptan al módulo
   editor.value = p.codigo; actualizarLineas(); limpiarTerminal();
   log("info", "Escribe tu código y presiona Ejecutar para ver el resultado.");
   renderBomba();
 }
-$("btnComo").onclick = () => alix(moduloActivo().regla.consejos.join(" "));
-$("btnPista").onclick = () => alix(estado.pistas++ === 0 ? "Compara tu consigna con el ejemplo: ¿qué parte cambia?" : moduloActivo().regla.pista);
+$("btnComo").onclick = () => { if (!estado.fin) alix(moduloActivo().regla.consejos.join(" "), "concentrada"); };
+$("btnPista").onclick = () => { if (!estado.fin) alix(estado.pistas++ === 0 ? "Compara tu consigna con el ejemplo: ¿qué parte cambia?" : moduloActivo().regla.pista, "concentrada"); };
 $("btnEjemplo").onclick = () => $("panelEjemplos").classList.toggle("plegado");
- 
+
 // ---------- editor ----------
 function actualizarLineas() {
   const n = editor.value.split("\n").length;
@@ -88,17 +168,31 @@ editor.addEventListener("scroll", () => { $("lineas").scrollTop = editor.scrollT
 editor.addEventListener("keydown", e => {
   if (e.key === "Tab") { e.preventDefault(); const s = editor.selectionStart; editor.setRangeText("    ", s, editor.selectionEnd, "end"); editor.dispatchEvent(new Event("input")); }
 });
+// Los bloques cambian según el módulo activo (usan sus variables: numeros, cables o serial)
 function renderBloques() {
   $("bloques").innerHTML = "";
-  BLOQUES[estado.lenguaje].forEach(b => {
+  const modulo = estado.partida.length ? moduloActivo().m : "numeros";
+  BLOQUES[estado.lenguaje].filter(b => !b.soloEn || b.soloEn.includes(modulo)).forEach(b => {
+    const codigo = typeof b.codigo === "string" ? b.codigo : b.codigo[modulo];
     const d = document.createElement("div");
     d.className = "bloque"; d.textContent = b.nombre; d.draggable = true;
-    d.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", b.codigo));
-    d.addEventListener("click", () => { editor.setRangeText(b.codigo, editor.selectionStart, editor.selectionEnd, "end"); editor.focus(); editor.dispatchEvent(new Event("input")); });
+    if (b.ayuda) { d.dataset.ayuda = b.ayuda + "\n(Haz clic o arrástralo al editor)"; d.setAttribute("aria-label", b.ayuda); }
+    d.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", codigo.replace(/[«»]/g, "")));
+    d.addEventListener("click", () => insertarBloque(codigo));
     $("bloques").appendChild(d);
   });
 }
- 
+// Inserta el bloque donde está el cursor. Si tiene un espacio «para completar», lo deja seleccionado.
+function insertarBloque(codigo) {
+  const inicio = editor.selectionStart;
+  const a = codigo.indexOf("«"), b = codigo.indexOf("»");
+  const limpio = codigo.replace(/[«»]/g, "");
+  editor.setRangeText(limpio, inicio, editor.selectionEnd, "end");
+  editor.focus();
+  if (a >= 0 && b > a) editor.setSelectionRange(inicio + a, inicio + b - 1);
+  editor.dispatchEvent(new Event("input"));
+}
+
 // ---------- terminal ----------
 function limpiarTerminal() { $("terminal").innerHTML = ""; }
 function log(tipo, texto) {
@@ -107,7 +201,7 @@ function log(tipo, texto) {
   d.appendChild(et); d.appendChild(document.createTextNode(" " + texto));
   $("terminal").appendChild(d); $("terminal").scrollTop = $("terminal").scrollHeight;
 }
- 
+
 // ---------- ejecutar ----------
 function ejecutarCodigo() {
   if (estado.fin) return;
@@ -117,24 +211,27 @@ function ejecutarCodigo() {
   const fallo = e => {
     estado.errorLinea = e.linea; actualizarLineas();
     log("error", `línea ${e.linea} (${e.fase}): ${e.message}`);
-    alix(e.fase === "ejecución" ? "El programa se detuvo mientras corría. Revisa el mensaje." : "Hay un detalle en la línea marcada. Compárala con la misma línea del ejemplo.");
+    alix(e.fase === "ejecución" ? "El programa se detuvo mientras corría. Revisa el mensaje." : "Hay un detalle en la línea marcada. Compárala con la misma línea del ejemplo.", "alerta");
   };
   if (r.error) return fallo(r.error);
   const x = correr(r);
   if (x.error) return fallo(x.error);
   log("info", "Salida: " + (x.salida.trim() || "(vacía)"));
   const v = verificar(p.m, x.salida, p.regla.esperado(p.datos));
-  if (!v.ok) { log("error", `Se esperaba: ${v.esperado}. Tu programa mostró: ${v.obtenido}. Revisa la condición.`); return alix("Tu código funcionó, pero el resultado no coincide. Revisa la condición del if."); }
-  log("ok", "¡Módulo desactivado!");
+  if (!v.ok) { log("error", `Se esperaba: ${v.esperado}. Tu programa mostró: ${v.obtenido}. Revisa la condición.`); return alix("Tu código funcionó, pero el resultado no coincide. Revisa la condición del if.", "alerta"); }
+  log("ok", `¡Módulo ${NOMBRE_MODULO[p.m]} aceptado!`);
   p.resuelto = true;
   if (estado.partida.every(m => m.resuelto)) { renderBomba(); return terminar(true); }
   estado.activo = estado.partida.findIndex(m => !m.resuelto);
   estado.tModulo = TIEMPO_MODULO_SEGUNDOS;
-  alix("¡Bien hecho! Módulo desactivado. Vamos con el siguiente.");
   cargarModulo();
+  const siguiente = NOMBRE_MODULO[moduloActivo().m];
+  log("ok", `¡Módulo ${NOMBRE_MODULO[p.m]} aceptado!`);   // se repite porque cargarModulo limpia la consola
+  log("info", `Se desbloqueó el módulo ${siguiente}.`);
+  alix(`¡Bien hecho! ${NOMBRE_MODULO[p.m]} aceptado. Se desbloqueó ${siguiente}.`, "alegre");
 }
 $("btnEjecutar").onclick = ejecutarCodigo;
- 
+
 // ---------- panel "Ver compilación" ----------
 function verTab(tab) {
   const r = estado.ultima; let txt = "Ejecuta tu código primero.";
@@ -150,8 +247,13 @@ function verTab(tab) {
 }
 $("btnCompilacion").onclick = () => { $("panelCompilacion").classList.toggle("oculto"); verTab("tokens"); };
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => verTab(b.dataset.tab));
- 
-// ---------- botones de inicio ----------
+
+// ---------- botones de inicio, fin y salir ----------
 $("elegirPython").onclick = () => iniciar("python");
 $("elegirC").onclick = () => iniciar("c");
 $("nuevaPartida").onclick = () => { $("fin").classList.add("oculto"); $("inicio").classList.remove("oculto"); };
+$("btnCerrar").onclick = () => {
+  if (!estado.fin && !confirm("¿Salir de la partida? Se perderá el progreso.")) return;
+  clearInterval(estado.reloj); estado.fin = true;
+  $("fin").classList.add("oculto"); $("inicio").classList.remove("oculto");
+};

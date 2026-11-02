@@ -2,54 +2,71 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BOMB DEFUSE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&family=Orbitron:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
+  <!-- ================= ENCABEZADO ================= -->
   <header id="encabezado">
-    <h1>BOMB DEFUSE</h1>
-    <span id="lemaJuego">Desactiva la bomba con tu código</span>
-    <span id="etiquetaLenguaje"></span>
+    <div id="titulo"><h1>BOMB DEFUSE | BAJO EL MAR</h1></div>
+    <div id="relojTotal" class="ovalo">TIEMPO TOTAL <b id="tiempoTotal">06:00</b></div>
+    <div id="restantesCaja" class="ovalo">MÓDULOS RESTANTES <b id="restantes">3 / 3</b></div>
+    <button id="btnCerrar" class="btnImagen" title="Salir de la partida">✕</button>
   </header>
- 
+
   <main id="pantalla">
     <!-- ================= ZONA IZQUIERDA ================= -->
     <section id="zonaIzquierda">
-      <div id="bomba" class="caja">
-        <div id="relojes">
-          <div class="reloj">TIEMPO TOTAL <b id="tiempoTotal">06:00</b></div>
-          <div class="reloj">MÓDULO <b id="tiempoModulo">02:00</b></div>
+      <!-- Bomba: los datos se escriben sobre las pantallitas dibujadas en bomba.png -->
+      <div id="bomba">
+        <div id="modulosBomba">
+          <div id="slotReloj" class="slot"><b id="tiempoModulo">02:00</b></div>
+          <div id="mod-serial" class="slot modulo"><div class="datos"></div></div>
+          <div id="mod-numeros" class="slot modulo"><div class="datos"></div></div>
+          <div id="mod-cables" class="slot modulo"><div class="datos"></div></div>
         </div>
-        <div id="modulos"></div>
-        <div id="barraInferior">Módulos restantes: <b id="restantes">3 / 3</b></div>
       </div>
-      <div id="instrucciones" class="caja">
-        <h2 id="nombreModulo">Módulo</h2>
-        <p id="consigna"></p>
-        <ul id="consejos"></ul>
-        <div id="botonesAyuda">
-          <button id="btnComo">¿Cómo se hace?</button>
-          <button id="btnPista">Dame una pista</button>
-          <button id="btnEjemplo">Ver ejemplo</button>
+
+      <!-- Fila de abajo: tabla de instrucciones + Alix -->
+      <div id="filaInferior">
+        <div id="instrucciones">
+          <div id="botonesAyuda">
+            <button id="btnComo" class="btnImagen">¿Cómo se hace?</button>
+            <button id="btnPista" class="btnImagen">Pista</button>
+            <button id="btnEjemplo" class="btnImagen">Ver ejemplo</button>
+          </div>
+          <div id="contenidoInstr">
+            <p id="nombreModulo"></p>
+            <p id="consigna"></p>
+            <h4 id="tituloConsejos">CONSEJOS</h4>
+            <ul id="consejos"></ul>
+          </div>
         </div>
-        <p id="alix"></p>
+        <div id="zonaAlix">
+          <p id="alix"></p>
+          <div id="alixPersonaje" data-cara="neutral"></div>
+        </div>
       </div>
     </section>
- 
+
     <!-- ================= ZONA DERECHA ================= -->
     <section id="zonaDerecha">
-      <!-- Mitad de arriba: consola de código -->
-      <div id="consolaCodigo" class="caja">
-        <div id="barraCodigo"><span id="tabLenguaje" class="tab"></span><span>Consola de Código</span></div>
+      <!-- Consola de código: se escribe directo sobre Consola_de_Codigo.png -->
+      <div id="consolaCodigo">
+        <span id="tabLenguaje" class="tab"></span>
         <div id="cuerpoCodigo">
           <div id="areaEditor"><div id="lineas"></div><textarea id="editor" spellcheck="false" wrap="off"></textarea></div>
           <aside id="panelEjemplos"><h4 id="tituloEjemplos">Ejemplos</h4><pre id="ejemplo"></pre></aside>
         </div>
-        <div id="barraAcciones"><div id="bloques"></div><button id="btnEjecutar">▶ Ejecutar</button></div>
+        <div id="barraAcciones"><div id="bloques"></div><button id="btnEjecutar" class="btnImagen">▶ Ejecutar</button></div>
       </div>
-      <!-- Mitad de abajo: terminal de errores -->
-      <div id="consolaSalida" class="caja">
-        <div id="barraSalida"><span>Consola</span><button id="btnCompilacion">Ver compilación</button></div>
+
+      <!-- Consola de salida: se escribe directo sobre consola.png -->
+      <div id="consolaSalida">
+        <button id="btnCompilacion" class="btnImagen">Ver compilación</button>
         <div id="terminal"></div>
         <div id="panelCompilacion" class="oculto">
           <div id="tabsCompilacion">
@@ -61,7 +78,8 @@
       </div>
     </section>
   </main>
- 
+
+  <!-- ================= PANTALLAS DE INICIO Y FIN ================= -->
   <div id="inicio" class="velo">
     <div class="tarjeta"><h2>BOMB DEFUSE</h2><p>Elige tu lenguaje:</p>
       <button id="elegirPython">Python</button> <button id="elegirC">C</button></div>
@@ -69,7 +87,7 @@
   <div id="fin" class="velo oculto">
     <div class="tarjeta"><h2 id="textoFin"></h2><button id="nuevaPartida">Nueva partida</button></div>
   </div>
- 
+
   <!-- Orden importante: primero el compilador, luego las reglas, al final el juego -->
   <script src="scripts/compilador/errores.js"></script>
   <script src="scripts/compilador/lexer.js"></script>

@@ -1,81 +1,343 @@
-/* ===== estilos.css =====  TODO EL DISEÑO ESTÁ AQUÍ. Cambia los colores en :root */
+/* ===== estilos.css =====  TODO EL DISEÑO ESTÁ AQUÍ
+   Idea general: tus imágenes son la plantilla y el texto del juego se escribe encima,
+   en posiciones medidas en % de cada imagen. Así todo queda alineado aunque cambie el tamaño de la ventana. */
+
 :root {
-  --fondo: #1b2a41; --caja: #0f1b2d; --borde: #c9904a; --texto: #e8eef7;
-  --acento: #54d6a2; --alerta: #ff6b6b; --info: #7fb6ff; --morado: #b57edc;
-  --fuente: "Segoe UI", Arial, sans-serif; --fuente-codigo: Consolas, "Courier New", monospace;
+  /* ===== 1. TUS IMÁGENES (carpeta assets/) ===== */
+  --img-fondo:          url("assets/fondo.png");
+  --img-bomba:          url("assets/bomba.png");
+  --img-instrucciones:  url("assets/instrucciones.png");
+  --img-consola-codigo: url("assets/Consola_de_Codigo.png");
+  --img-consola-salida: url("assets/consola.png");
+  --img-alix:           url("assets/alix.png");   /* cuando la tengas, guárdala con este nombre */
+
+  /* ===== 2. TAMAÑOS DE LAS ZONAS ===== */
+  --alto-bomba: 1.6;          /* sube este número para una bomba más grande */
+  --alto-instrucciones: 1;    /* sube este número para instrucciones más grandes */
+  --ancho-instrucciones: 84%; /* el resto queda para Alix */
+
+  /* ===== 3. POSICIÓN DE LOS DATOS SOBRE LA BOMBA =====
+     Proporción de bomba.png = ancho ÷ alto en píxeles (clic derecho → Propiedades → Detalles). */
+  --bomba-proporcion: 1.5756;   /* bomba.png mide 1574 × 999 */
+  --bomba-ancho: 95%;   /* ANCHO de la bomba: % del ancho de su zona */
+  --bomba-alto: 104%;   /* ALTO de la bomba: % del alto de su zona */
+  --bomba-bajar: 53%;   /* 50% = centrada; más alto = la bomba baja */
+  /* izquierda, arriba, ancho, alto (en % de la bomba) */
+  --reloj-x: 19.1%;  --reloj-y: 12.5%;  --reloj-w: 33%;    --reloj-h: 16.5%;  /* pantalla negra (medido en bomba.png) */
+  --serial-x: 67.7%; --serial-y: 25.3%; --serial-w: 18.2%; --serial-h: 9.5%;   /* rectángulo verde */
+  --num-x: 17.8%;    --num-y: 58.6%;    --num-w: 34.8%;    --num-h: 13.7%;    /* los 5 cuadritos */
+  --cab-x: 59.1%;    --cab-y: 55%;      --cab-w: 30.5%;    --cab-h: 28.6%;    /* zona oscura de CABLES */
+
+  /* ===== 4. COLORES Y FUENTES ===== */
+  --madera: #f4c97a; --madera-oscura: #9a6a2e; --tinta: #1f2d4d; --azul-titulo: #23407a;
+  --amarillo: #f7c948; --rosa: #ff9fd6; --lila: #c7b3f5; --borde-oscuro: #3b2a14;
+  --texto: #e8eef7; --acento: #54d6a2; --alerta: #ff6b6b; --info: #7fb6ff; --morado: #b57edc;
+  --verde-digital: #5dff8a; --rojo-digital: #ff3b3b;
+  --fuente: "Nunito", "Segoe UI", Arial, sans-serif;
+  --fuente-titulo: "Lilita One", "Arial Black", sans-serif;
+  --fuente-digital: "Orbitron", Consolas, monospace;
+  --fuente-codigo: Consolas, "Courier New", monospace;
 }
+
+/* ---------- base ---------- */
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
-body { background: var(--fondo); color: var(--texto); font-family: var(--fuente); display: flex; flex-direction: column; }
+body {
+  background: #4fa8e0 var(--img-fondo) center / cover no-repeat fixed;
+  color: var(--texto); font-family: var(--fuente); font-weight: 600;
+  display: flex; flex-direction: column; overflow: hidden;
+}
 .oculto { display: none !important; }
-button { font-family: inherit; cursor: pointer; border: 0; border-radius: 8px; padding: 6px 12px; background: #2c4468; color: var(--texto); }
-button:hover { filter: brightness(1.2); }
-.caja { background: var(--caja); border: 4px solid var(--borde); border-radius: 12px; padding: 10px; }
- 
-#encabezado { display: flex; gap: 16px; align-items: baseline; padding: 6px 16px; }
-#encabezado h1 { margin: 0; font-size: 22px; }
-#etiquetaLenguaje { margin-left: auto; background: var(--morado); color: #111; padding: 2px 10px; border-radius: 8px; }
- 
-/* Dos columnas */
-#pantalla { flex: 1; display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; padding: 0 12px 12px; min-height: 0; }
-#zonaIzquierda, #zonaDerecha { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-#bomba { flex: 1.3; overflow: auto; }
-#instrucciones { flex: 1; overflow: auto; }
-/* Derecha: cada recuadro ocupa la mitad */
-#consolaCodigo, #consolaSalida { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
- 
-/* Bomba */
-#relojes { display: flex; gap: 10px; margin-bottom: 8px; }
-.reloj { background: #f7b733; color: #222; border-radius: 14px; padding: 4px 12px; font-weight: bold; }
-.reloj b { font-size: 24px; margin-left: 6px; }
-#tiempoModulo.urgente { color: #c62828; }
-.modulo { border: 2px solid #35507a; border-radius: 10px; padding: 8px; margin-bottom: 8px; opacity: .85; }
-.modulo.activo { border-color: var(--acento); box-shadow: 0 0 10px var(--acento); opacity: 1; }
-.modulo.resuelto { opacity: .35; }
-.modulo h3 { margin: 0 0 6px; font-size: 14px; }
-.numero { display: inline-block; background: #222; border: 2px solid var(--acento); color: var(--acento); font-family: var(--fuente-codigo); font-size: 22px; padding: 2px 10px; margin: 2px; border-radius: 6px; }
-.cable { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-family: var(--fuente-codigo); }
-.cable i { display: inline-block; width: 120px; height: 8px; border-radius: 4px; background: var(--color); }
-.serial { font-family: var(--fuente-codigo); font-size: 26px; letter-spacing: 4px; background: #222; padding: 4px 12px; border-radius: 6px; }
-#barraInferior { text-align: right; font-size: 13px; }
- 
-/* Instrucciones */
-#instrucciones h2 { margin: 0 0 4px; font-size: 16px; color: var(--acento); }
-#consigna { font-size: 18px; font-weight: bold; margin: 4px 0; }
-#consejos { margin: 4px 0; padding-left: 18px; font-size: 13px; }
-#botonesAyuda { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
-#alix { background: #1f3350; border-radius: 10px; padding: 6px 10px; font-size: 13px; min-height: 34px; }
- 
-/* Consola de código */
-#barraCodigo { display: flex; gap: 10px; align-items: center; font-weight: bold; margin-bottom: 6px; }
-.tab { background: #ffb3de; color: #222; padding: 2px 12px; border-radius: 8px; }
-#cuerpoCodigo { flex: 1; display: flex; gap: 8px; min-height: 0; }
-#areaEditor { flex: 1; display: flex; background: #131f33; border-radius: 8px; min-height: 0; }
-#lineas { width: 36px; overflow: hidden; text-align: right; padding: 8px 6px; color: #6f86a6; font: 14px/20px var(--fuente-codigo); }
-#lineas .lineaError { background: var(--alerta); color: #fff; }
-#editor { flex: 1; resize: none; border: 0; outline: 0; background: transparent; color: var(--texto); padding: 8px; font: 14px/20px var(--fuente-codigo); white-space: pre; overflow: auto; }
-#panelEjemplos { width: 38%; background: #131f33; border-radius: 8px; padding: 8px; overflow: auto; }
+button { font-family: var(--fuente); font-weight: 800; cursor: pointer; border: 0; border-radius: 10px; padding: 6px 14px; background: #2c4468; color: var(--texto); }
+button:hover { filter: brightness(1.1); }
+
+/* ================= ENCABEZADO (todo en CSS) ================= */
+#encabezado { display: flex; align-items: center; gap: 1.6vw; padding: 1vh 1.6vw .2vh; }
+#titulo {
+  position: relative; background: linear-gradient(#f8d58d, var(--madera));
+  border: 4px solid var(--madera-oscura); border-radius: 10px;
+  box-shadow: inset 0 -5px 0 rgba(154,106,46,.35), 0 4px 0 rgba(0,0,0,.25);
+  padding: .5vh 3vw; transform: rotate(-.6deg);
+}
+#titulo::before, #titulo::after {
+  content: ""; position: absolute; top: 50%; width: 9px; height: 9px; margin-top: -4px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff6, #6b4a1e 60%);
+}
+#titulo::before { left: 10px; } #titulo::after { right: 10px; }
+#titulo h1 { margin: 0; font: 400 clamp(20px, 2.4vw, 44px) var(--fuente-titulo); color: var(--azul-titulo); letter-spacing: 1px; white-space: nowrap; }
+
+.ovalo {
+  display: flex; align-items: center; gap: 12px; padding: .4vh 1.5vw; white-space: nowrap;
+  border: 4px solid var(--borde-oscuro); border-radius: 999px; box-shadow: 0 4px 0 rgba(0,0,0,.25);
+  font: 400 clamp(12px, 1.1vw, 19px) var(--fuente-titulo); color: #1b1b1b;
+}
+.ovalo b { font: 700 clamp(18px, 2.1vw, 38px) var(--fuente-digital); }
+/* TIEMPO TOTAL con tu imagen (assets/boton_tiempotot.png): el texto ya viene dibujado,
+   solo se escribe el tiempo dentro del recuadro vacío de la derecha */
+#relojTotal {
+  position: relative; flex: none; padding: 0; border: 0; border-radius: 0; box-shadow: none;
+  background: url("assets/boton_tiempotot.png") center / 100% 100% no-repeat;
+  height: clamp(80px, 13vh, 140px); aspect-ratio: 2172 / 724;   /* cambia el 13vh para agrandarlo */
+  container-type: inline-size;        /* el tiempo crece junto con la imagen */
+  margin: -2vh 0;                     /* la imagen tiene margen transparente arriba y abajo */
+  font-size: 0; color: transparent;   /* oculta el texto "TIEMPO TOTAL" (ya está en la imagen) */
+}
+#relojTotal b {
+  position: absolute; left: 57%; width: 35%; top: 30%; height: 38%;   /* recuadro vacío de la imagen */
+  display: flex; align-items: center; justify-content: center;
+  font: 700 7.8cqw/1 var(--fuente-digital); color: #1f2d4d;   /* tamaño del tiempo */
+}
+#restantesCaja { margin-left: auto; background: linear-gradient(#e2d6fb, var(--lila)); border-color: #3b2a5a; color: #2b1d47; }
+
+#btnCerrar {
+  flex: none; width: clamp(40px, 3vw, 56px); height: clamp(40px, 3vw, 56px); border-radius: 50%; padding: 0;
+  font-size: clamp(20px, 1.7vw, 28px); line-height: 1;
+  background: var(--amarillo); color: var(--borde-oscuro); border: 4px solid var(--borde-oscuro); box-shadow: 0 4px 0 rgba(0,0,0,.3);
+}
+
+/* ================= DISTRIBUCIÓN ================= */
+#pantalla { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 3vw; padding: .3vh 1.4vw 1vh; }
+#zonaIzquierda, #zonaDerecha { display: flex; flex-direction: column; gap: 1vh; min-height: 0; }
+#bomba { flex: var(--alto-bomba); min-height: 0; }
+#filaInferior { flex: var(--alto-instrucciones); min-height: 0; display: flex; gap: 1vw; }
+#consolaCodigo { flex: 1.2; min-height: 0; }
+#consolaSalida { flex: .9; min-height: 0; }
+
+/* ================= BOMBA ================= */
+#bomba { position: relative; container-type: size; }
+/* Cuadro de la bomba: imagen + datos encima (ancho y alto se ajustan por separado) */
+#modulosBomba {
+  position: absolute; left: 52%; top: var(--bomba-bajar); transform: translate(-50%, -50%);
+  width: var(--bomba-ancho);    /* se controla en la sección 3 */
+  height: var(--bomba-alto);
+  background: var(--img-bomba) center / 100% 100% no-repeat;
+  filter: drop-shadow(0 12px 10px rgba(0, 0, 0, .4));  /* sombra debajo de la bomba: (derecha, abajo, difuminado, color) */
+  container-type: size;   /* las letras en cqw crecen y se encogen con la bomba */
+}
+.slot { position: absolute; display: flex; align-items: center; justify-content: center; transition: opacity .3s, filter .3s; }
+#slotReloj   { left: var(--reloj-x);  top: var(--reloj-y);  width: var(--reloj-w);  height: var(--reloj-h); }
+#mod-serial  { left: var(--serial-x); top: var(--serial-y); width: var(--serial-w); height: var(--serial-h); }
+#mod-numeros { left: var(--num-x);    top: var(--num-y);    width: var(--num-w);    height: var(--num-h); }
+#mod-cables  { left: var(--cab-x);    top: var(--cab-y);    width: var(--cab-w);    height: var(--cab-h); }
+
+.datos { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.modulo.activo .datos { animation: brillo 1.6s ease-in-out infinite; }
+@keyframes brillo { 50% { filter: drop-shadow(0 0 6px var(--verde-digital)) brightness(1.3); } }
+.modulo.resuelto { opacity: .4; filter: grayscale(.9); }
+
+#tiempoModulo { font: 700 7.5cqw var(--fuente-digital); color: var(--rojo-digital); text-shadow: 0 0 10px var(--rojo-digital); }
+#tiempoModulo.urgente { animation: parpadeo 1s steps(2) infinite; }
+@keyframes parpadeo { 50% { opacity: .35; } }
+
+/* Números: un dígito dentro de cada cuadrito ya dibujado */
+#mod-numeros .datos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.27cqw; }
+.numero { display: flex; align-items: center; justify-content: center; font: 700 2.4cqw/1 var(--fuente-digital); color: var(--verde-digital); text-shadow: 0 0 6px var(--verde-digital); text-align: center; }
+/* Serial: solo el texto, el rectángulo verde ya está dibujado */
+.serial { font: 700 2.1cqw/1 var(--fuente-digital); color: var(--verde-digital); text-shadow: 0 0 6px var(--verde-digital); letter-spacing: .1cqw; white-space: nowrap; text-align: center; }
+/* Cables */
+#mod-cables .datos { justify-content: space-evenly; }
+.cable { height: 100%; display: flex; }
+.cable svg { height: 100%; width: auto; overflow: visible; filter: drop-shadow(0 2px 1px rgba(0,0,0,.35)); }
+.numeroCable { font: 400 20px var(--fuente-titulo); fill: #2b1a0e; }
+
+/* ================= INSTRUCCIONES ================= */
+#instrucciones {
+  filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .35));  /* sombra debajo de la tabla */
+  position: relative; width: var(--ancho-instrucciones); flex: none;
+  background: var(--img-instrucciones) center / 100% 100% no-repeat; color: var(--tinta);
+}
+/* Botones arriba a la derecha, al lado del título "INSTRUCCIONES" dibujado */
+#botonesAyuda { position: absolute; bottom: 14%; left: 18%; display: flex; gap: 8px; align-items: center; }  /* abajo, dentro de la tabla */
+#botonesAyuda button {
+  background: #ffffff70; color: var(--azul-titulo); border: 2px solid var(--azul-titulo);
+  font-size: clamp(10px, .7vw, 13px); padding: 2px 9px; white-space: nowrap;
+}
+/* Texto: debajo del título y lejos de las plantas y la flor dibujadas */
+#contenidoInstr { position: absolute; top: 30%; left: 10%; right: 14%; bottom: 25%; overflow: auto; }  /* left 10%: no pisa el alga */
+#contenidoInstr { scrollbar-width: none; }               /* oculta la barra de desplazamiento (Firefox) */
+#contenidoInstr::-webkit-scrollbar { display: none; }   /* oculta la barra de desplazamiento (Chrome/Edge) */
+#nombreModulo { display: none; }
+#consigna { margin: 0 0 .9vh; font-size: clamp(13px, 1.05vw, 19px); font-weight: 800; line-height: 1.25; }
+/* Título CONSEJOS: mismo estilo que el "INSTRUCCIONES" dibujado (azul con borde oscuro) */
+#tituloConsejos {
+  margin: 0 0 .3vh; font: 400 clamp(15px, 1.35vw, 24px) var(--fuente-titulo); letter-spacing: 1px;
+  color: #0166ee; -webkit-text-stroke: 1.5px #062980; paint-order: stroke fill;
+  text-shadow: 0 2px 0 #062980;
+}
+#consejos { margin: 0; padding: 0; list-style: none; font-size: clamp(13px, 1vw, 18px); line-height: 1.45; }
+#consejos li { margin-bottom: .3vh; }
+#consejos li::before { content: "☆ "; color: #e2603a; font-weight: 800; }
+
+/* ================= ALIX ================= */
+#zonaAlix { flex: 1; min-width: 0; margin-right: -2.5vw; /* usa también el espacio entre columnas */ position: relative; display: flex; flex-direction: column; }
+#alix {
+  position: relative; margin: 0; padding: 8px 12px; border-radius: 14px;
+  background: #fffdf5; color: var(--tinta); border: 3px solid var(--madera-oscura);
+  font-size: clamp(11px, .78vw, 14px); line-height: 1.35; box-shadow: 0 3px 0 rgba(0,0,0,.2);
+}
+#alix:empty { display: none; }
+#alix::after { /* piquito del globo, apunta a Alix */
+  content: ""; position: absolute; left: 30px; bottom: -11px; width: 16px; height: 16px;
+  background: #fffdf5; border-right: 3px solid var(--madera-oscura); border-bottom: 3px solid var(--madera-oscura);
+  transform: rotate(45deg);
+}
+#alixPersonaje { flex: 1; min-height: 0; margin-top: 10px; background: var(--img-alix) bottom center / contain no-repeat; }
+
+/* ================= CONSOLA DE CÓDIGO ================= */
+#consolaCodigo { position: relative; background: var(--img-consola-codigo) center / 100% 100% no-repeat; }
+/* Pestaña del lenguaje, discreta, a la derecha de "</> Consola de Código" */
+.tab { position: absolute; top: 6%; right: 5%; color: #ffffff80; border: 1px solid #ffffff30; padding: 1px 12px; border-radius: 8px; font: 800 12px var(--fuente); }
+/* Área donde se escribe: dentro del recuadro oscuro de la plantilla, con margen */
+#cuerpoCodigo { position: absolute; top: 19%; bottom: 27%; left: 4.5%; right: 4.5%; display: flex; gap: 14px; }
+#areaEditor { flex: 1; display: flex; min-width: 0; }
+#lineas { width: 30px; overflow: hidden; text-align: right; padding: 8px 8px 8px 0; color: #ffffff40; font: 14px/24px var(--fuente-codigo); }
+#lineas .lineaError { background: var(--alerta); color: #fff; border-radius: 3px; }
+#editor {
+  flex: 1; resize: none; border: 0; outline: 0; background: transparent; color: var(--texto); caret-color: var(--acento);
+  padding: 8px 10px; font: 14px/24px var(--fuente-codigo); white-space: pre; overflow: auto;
+}
+#panelEjemplos { width: 34%; border-left: 1px solid #ffffff1f; padding: 8px 4px 8px 16px; overflow: auto; }
 #panelEjemplos.plegado { display: none; }
-#panelEjemplos h4 { margin: 0 0 6px; font-size: 13px; }
-#ejemplo { margin: 0; font: 12px/1.4 var(--fuente-codigo); color: #9fb3d1; white-space: pre-wrap; }
-#barraAcciones { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
-#bloques { display: flex; gap: 4px; flex-wrap: wrap; }
-.bloque { background: #3a5a8a; padding: 4px 10px; border-radius: 6px; cursor: grab; font-size: 12px; user-select: none; }
-#btnEjecutar { background: var(--acento); color: #08201a; font-weight: bold; padding: 8px 20px; }
- 
-/* Terminal (consola de salida) */
-#consolaSalida { border-color: var(--morado); }
-#barraSalida { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: bold; }
-#terminal { flex: 1; overflow: auto; background: #131f33; border-radius: 8px; padding: 8px; font: 13px/1.5 var(--fuente-codigo); }
-.ln { margin-bottom: 4px; }
-.etiqueta { font-weight: bold; padding: 0 6px; border-radius: 4px; color: #111; }
+#panelEjemplos h4 { margin: 0 0 8px; font-size: 12px; color: #ffffff8c; letter-spacing: .5px; }
+#ejemplo { margin: 0; font: 12px/1.7 var(--fuente-codigo); color: #9fb3d1; white-space: pre-wrap; }
+/* Bloques y botón Ejecutar: en la franja de abajo */
+#barraAcciones { position: absolute; left: 4.5%; right: 4%; bottom: 3%; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+/* Bloques: en su propia fila, encima del botón Ejecutar (sube o baja con "bottom") */
+#bloques {
+  position: absolute; left: 14px; bottom: calc(100% + 1vh);
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+}
+#bloques::before { content: "Bloques:"; font-size: 12px; color: #ffffff70; margin-right: 2px; }
+.bloque { background: #2b3550; color: #e8eef7; border: 1px solid #4a5878; padding: 4px 14px; border-radius: 999px; cursor: grab; font: 700 13px var(--fuente-codigo); user-select: none; box-shadow: 0 2px 0 #11162a; transition: transform .12s, background .12s; }
+.bloque:hover { background: #3a4a72; transform: translateY(-1px); }
+#btnEjecutar { background: var(--acento); color: #08201a; font-size: 15px; padding: 6px 20px; border: 3px solid #2a8a62; box-shadow: 0 3px 0 #2a8a62; }
+
+/* ================= CONSOLA DE SALIDA ================= */
+#consolaSalida { position: relative; background: var(--img-consola-salida) center / 100% 100% no-repeat; }
+#btnCompilacion { position: absolute; top: 9%; right: 4.5%; font-size: 11px; padding: 3px 10px; background: transparent; border: 1px solid #ffffff40; color: #ffffffbb; }
+#terminal { position: absolute; top: 22%; bottom: 12%; left: 4.5%; right: 4.5%; overflow: auto; padding: 6px 10px; font: 13px/1.6 var(--fuente-codigo); }
+.ln { margin-bottom: 8px; color: #c9bdf0; }
+.etiqueta { font-weight: bold; padding: 1px 7px; margin-right: 6px; border-radius: 4px; color: #111; }
 .ln.ok .etiqueta { background: var(--acento); } .ln.error .etiqueta { background: var(--alerta); } .ln.info .etiqueta { background: var(--info); }
-.ln.error { color: var(--alerta); }
-#panelCompilacion { position: absolute; inset: 40px 10px 10px; background: var(--caja); border: 2px solid var(--morado); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; }
-#tabsCompilacion { display: flex; gap: 6px; margin-bottom: 6px; }
+.ln.ok { color: var(--acento); } .ln.error { color: var(--alerta); }
+#panelCompilacion {
+  position: absolute; top: 20%; bottom: 10%; left: 4%; right: 4%; z-index: 3;
+  background: #1c2333f2; border: 2px solid var(--morado); border-radius: 8px; padding: 8px; display: flex; flex-direction: column;
+}
+#tabsCompilacion { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+#tabsCompilacion button { font-size: 12px; padding: 3px 10px; }
 #contenidoCompilacion { flex: 1; overflow: auto; margin: 0; font: 12px/1.4 var(--fuente-codigo); }
- 
-/* Pantallas de inicio y fin */
-.velo { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: flex; align-items: center; justify-content: center; z-index: 10; }
-.tarjeta { background: var(--caja); border: 4px solid var(--borde); border-radius: 16px; padding: 28px 40px; text-align: center; }
-.tarjeta button { font-size: 18px; padding: 10px 28px; margin: 6px; }
+
+/* ================= PANTALLAS DE INICIO Y FIN ================= */
+.velo { position: fixed; inset: 0; background: rgba(0, 30, 70, .55); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.tarjeta {
+  background: linear-gradient(#f8d58d, var(--madera)); border: 5px solid var(--madera-oscura);
+  border-radius: 16px; box-shadow: 0 6px 0 rgba(0,0,0,.3);
+  padding: 36px 56px; text-align: center; color: var(--tinta); min-width: 380px;
+}
+.tarjeta h2 { font: 400 36px var(--fuente-titulo); color: var(--azul-titulo); margin: 0 0 8px; }
+.tarjeta button { font: 400 20px var(--fuente-titulo); padding: 10px 28px; margin: 6px; background: var(--rosa); color: #2b1d47; border: 3px solid #3b2a5a; box-shadow: 0 4px 0 #3b2a5a; }
+
+/* ================= BOTONES CON TUS IMÁGENES (assets/boton_*.png) =================
+   El texto del botón ya viene dibujado en la imagen, así que el texto HTML se oculta
+   (sigue existiendo para lectores de pantalla). Cambia "height" para agrandarlos. */
+.btnImagen {
+  background: center / contain no-repeat !important; border: 0 !important; box-shadow: none !important;
+  padding: 0 !important; border-radius: 0 !important; color: transparent !important; font-size: 0 !important;
+  transition: transform .12s, filter .12s;
+}
+.btnImagen:hover { transform: translateY(-2px) scale(1.04); filter: brightness(1.08); }
+.btnImagen:active { transform: translateY(1px) scale(.98); }
+#btnComo       { background-image: url("assets/boton_comosehace.png") !important;     height: clamp(32px, 4.6vh, 50px); aspect-ratio: 763 / 254; }
+#btnPista      { background-image: url("assets/boton_pista.png") !important;          height: clamp(32px, 4.6vh, 50px); aspect-ratio: 517 / 245; }
+#btnEjemplo    { background-image: url("assets/boton_ejemplo.png") !important;        height: clamp(32px, 4.6vh, 50px); aspect-ratio: 731 / 254; }
+#btnEjecutar   { margin-left: auto; background-image: url("assets/boton_ejecutar.png") !important;       height: clamp(40px, 6vh, 64px); aspect-ratio: 962 / 320; }
+#btnCompilacion{ background-image: url("assets/boton_vercompilacion.png") !important; height: clamp(30px, 5vh, 48px); aspect-ratio: 716 / 227; }
+#btnCerrar     { background-image: url("assets/boton_exit.png") !important;          width: clamp(44px, 3.4vw, 62px) !important; height: auto !important; aspect-ratio: 332 / 324; border-radius: 0 !important; }
+
+/* ================= MÓDULOS: BLOQUEADO / ACTIVO / ACEPTADO =================
+   Orden: Números → Cables → Código serial. Solo el activo se puede resolver;
+   los siguientes están bloqueados y se desbloquean al ganar el anterior. */
+.modulo.resuelto { opacity: 1; filter: none; }   /* anula el gris de antes */
+
+/* Bloqueado: los datos se ocultan y aparece tu candado (assets/candado.png) */
+.modulo.bloqueado .datos { opacity: 0; }
+.candado {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2;
+  width: 4.2cqw; aspect-ratio: 1209 / 1301;            /* tamaño del candado */
+  pointer-events: none; opacity: 0; transition: opacity .3s;
+}
+#mod-serial .candado { width: 3.6cqw; }
+#mod-cables .candado { width: 7.5cqw; top: 43%; }
+.candado.visible { opacity: 1; }
+.candado .mitad {
+  position: absolute; inset: 0; background: url("assets/candado.png") center / contain no-repeat;
+  filter: drop-shadow(0 .3cqw .4cqw rgba(0, 0, 0, .5));
+}
+/* las dos mitades se cortan con una grieta en zigzag */
+.candado .izq { clip-path: polygon(0 0, 54% 0, 46% 38%, 58% 58%, 47% 100%, 0 100%); }
+.candado .der { clip-path: polygon(54% 0, 100% 0, 100% 100%, 47% 100%, 58% 58%, 46% 38%); }
+#mod-cables.bloqueado::before {                         /* texto debajo del candado de cables */
+  content: "BLOQUEADO"; position: absolute; left: 50%; top: 72%; transform: translateX(-50%);
+  font: 400 1.7cqw var(--fuente-titulo); letter-spacing: .2cqw; color: #ffffff59;
+}
+
+/* Al desbloquear: 1) se sacude  2) se parte y las mitades caen desvaneciéndose  3) aparecen los datos */
+.candado.rompiendo { opacity: 1; animation: sacudir .55s ease-in-out; }
+.candado.rompiendo .izq { animation: caerIzq .7s .55s ease-in forwards; }
+.candado.rompiendo .der { animation: caerDer .7s .55s ease-in forwards; }
+.candado.rompiendo::after {                            /* destello al romperse */
+  content: ""; position: absolute; inset: -40%; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, .9), rgba(247, 201, 72, .4) 35%, transparent 65%);
+  animation: destello .5s .5s ease-out;
+}
+@keyframes sacudir {
+  0%, 100% { transform: translate(-50%, -50%) rotate(0); }
+  15% { transform: translate(-58%, -50%) rotate(-12deg); }
+  30% { transform: translate(-42%, -50%) rotate(10deg); }
+  45% { transform: translate(-56%, -50%) rotate(-8deg); }
+  60% { transform: translate(-45%, -50%) rotate(7deg); }
+  80% { transform: translate(-52%, -50%) rotate(-3deg); }
+}
+@keyframes caerIzq { to { transform: translate(-70%, 60%) rotate(-40deg); opacity: 0; } }
+@keyframes caerDer { to { transform: translate(70%, 60%) rotate(40deg); opacity: 0; } }
+@keyframes destello { 0% { opacity: 0; transform: scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+/* los datos aparecen cuando el candado ya se rompió */
+.modulo.revelando .datos { animation: aparecer .5s .95s both; }
+@keyframes aparecer { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+
+/* Aceptado: datos visibles en verde + sello "ACEPTADO" */
+.modulo.resuelto .datos { opacity: .55; }
+.modulo.resuelto::after {
+  content: "✔ ACEPTADO"; position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  font: 400 2.6cqw/1 var(--fuente-titulo); letter-spacing: .15cqw; white-space: nowrap;
+  color: var(--verde-digital); text-shadow: 0 0 6px var(--verde-digital);
+  background: rgba(6, 30, 14, .85); border: .3cqw solid var(--verde-digital); border-radius: .8cqw;
+  padding: .5cqw 1.2cqw; box-shadow: 0 0 12px rgba(93, 255, 138, .45);
+  animation: sello .35s ease-out;
+}
+@keyframes sello { 0% { transform: translate(-50%, -50%) rotate(-8deg) scale(1.8); opacity: 0; } 100% { transform: translate(-50%, -50%) rotate(-8deg) scale(1); opacity: 1; } }
+
+/* ================= AYUDA DE LOS BLOQUES (al pasar el mouse) ================= */
+.bloque { position: relative; }
+.bloque::after {
+  content: attr(data-ayuda); position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 20;
+  width: max-content; max-width: 280px; white-space: pre-line; text-align: left;
+  background: #fffdf5; color: var(--tinta); border: 2px solid var(--madera-oscura); border-radius: 10px;
+  padding: 8px 11px; font: 600 12.5px/1.4 var(--fuente); box-shadow: 0 4px 10px rgba(0, 0, 0, .35);
+  opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity .15s, transform .15s;
+}
+.bloque::before {                                       /* piquito del globo */
+  content: ""; position: absolute; left: 16px; bottom: calc(100% + 4px); z-index: 21;
+  width: 10px; height: 10px; background: #fffdf5; transform: rotate(45deg);
+  border-right: 2px solid var(--madera-oscura); border-bottom: 2px solid var(--madera-oscura);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.bloque:hover::after { opacity: 1; transform: none; }
+.bloque:hover::before { opacity: 1; }
+.bloque:not([data-ayuda])::after, .bloque:not([data-ayuda])::before { display: none; }
+
+/* ================= COMENTARIOS DEL EJEMPLO ================= */
+.ejTitulo { color: #f7c948; font-weight: 700; }        /* "EJEMPLO: ..." */
+.ejComentario { color: #7f93b5; font-style: italic; }
