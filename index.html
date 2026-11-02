@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>BOMB DEFUSE</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header id="encabezado">
+    <h1>BOMB DEFUSE</h1>
+    <span id="lemaJuego">Desactiva la bomba con tu código</span>
+    <span id="etiquetaLenguaje"></span>
+  </header>
+ 
+  <main id="pantalla">
+    <!-- ================= ZONA IZQUIERDA ================= -->
+    <section id="zonaIzquierda">
+      <div id="bomba" class="caja">
+        <div id="relojes">
+          <div class="reloj">TIEMPO TOTAL <b id="tiempoTotal">06:00</b></div>
+          <div class="reloj">MÓDULO <b id="tiempoModulo">02:00</b></div>
+        </div>
+        <div id="modulos"></div>
+        <div id="barraInferior">Módulos restantes: <b id="restantes">3 / 3</b></div>
+      </div>
+      <div id="instrucciones" class="caja">
+        <h2 id="nombreModulo">Módulo</h2>
+        <p id="consigna"></p>
+        <ul id="consejos"></ul>
+        <div id="botonesAyuda">
+          <button id="btnComo">¿Cómo se hace?</button>
+          <button id="btnPista">Dame una pista</button>
+          <button id="btnEjemplo">Ver ejemplo</button>
+        </div>
+        <p id="alix"></p>
+      </div>
+    </section>
+ 
+    <!-- ================= ZONA DERECHA ================= -->
+    <section id="zonaDerecha">
+      <!-- Mitad de arriba: consola de código -->
+      <div id="consolaCodigo" class="caja">
+        <div id="barraCodigo"><span id="tabLenguaje" class="tab"></span><span>Consola de Código</span></div>
+        <div id="cuerpoCodigo">
+          <div id="areaEditor"><div id="lineas"></div><textarea id="editor" spellcheck="false" wrap="off"></textarea></div>
+          <aside id="panelEjemplos"><h4 id="tituloEjemplos">Ejemplos</h4><pre id="ejemplo"></pre></aside>
+        </div>
+        <div id="barraAcciones"><div id="bloques"></div><button id="btnEjecutar">▶ Ejecutar</button></div>
+      </div>
+      <!-- Mitad de abajo: terminal de errores -->
+      <div id="consolaSalida" class="caja">
+        <div id="barraSalida"><span>Consola</span><button id="btnCompilacion">Ver compilación</button></div>
+        <div id="terminal"></div>
+        <div id="panelCompilacion" class="oculto">
+          <div id="tabsCompilacion">
+            <button data-tab="tokens">Tokens</button><button data-tab="arbol">Árbol</button>
+            <button data-tab="simbolos">Símbolos</button><button data-tab="codigo">Código intermedio</button>
+          </div>
+          <pre id="contenidoCompilacion"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+ 
+  <div id="inicio" class="velo">
+    <div class="tarjeta"><h2>BOMB DEFUSE</h2><p>Elige tu lenguaje:</p>
+      <button id="elegirPython">Python</button> <button id="elegirC">C</button></div>
+  </div>
+  <div id="fin" class="velo oculto">
+    <div class="tarjeta"><h2 id="textoFin"></h2><button id="nuevaPartida">Nueva partida</button></div>
+  </div>
+ 
+  <!-- Orden importante: primero el compilador, luego las reglas, al final el juego -->
+  <script src="scripts/compilador/errores.js"></script>
+  <script src="scripts/compilador/lexer.js"></script>
+  <script src="scripts/compilador/parser.js"></script>
+  <script src="scripts/compilador/semantico.js"></script>
+  <script src="scripts/compilador/generador.js"></script>
+  <script src="scripts/compilador/vm.js"></script>
+  <script src="scripts/compilador/compilador.js"></script>
+  <script src="scripts/juego/reglas.js"></script>
+  <script src="scripts/juego/datos.js"></script>
+  <script src="scripts/juego/verificador.js"></script>
+  <script src="scripts/juego/bloques.js"></script>
+  <script src="scripts/juego/juego.js"></script>
+</body>
+</html>
