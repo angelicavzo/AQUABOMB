@@ -1,94 +1,175 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BOMB DEFUSE</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="estilos.css">
 </head>
+
 <body>
+
+  <!-- ================= MÚSICA DE FONDO ================= -->
+  <audio id="musicaFondo" loop>
+    <source src="assets/musica/agua_jbalvin.mp3" type="audio/mpeg">
+    Tu navegador no soporta audio.
+  </audio>
+
   <!-- ================= ENCABEZADO ================= -->
   <header id="encabezado">
-    <div id="titulo"><h1>BOMB DEFUSE | BAJO EL MAR</h1></div>
-    <div id="relojTotal" class="ovalo">TIEMPO TOTAL <b id="tiempoTotal">06:00</b></div>
-    <div id="restantesCaja" class="ovalo">MÓDULOS RESTANTES <b id="restantes">3 / 3</b></div>
+    <div id="titulo">
+      <h1>BOMB DEFUSE | BAJO EL MAR</h1>
+    </div>
+
+    <div id="relojTotal" class="ovalo">
+      TIEMPO TOTAL <b id="tiempoTotal">06:00</b>
+    </div>
+
+    <div id="restantesCaja" class="ovalo">
+      MÓDULOS RESTANTES <b id="restantes">3 / 3</b>
+    </div>
+
     <button id="btnCerrar" class="btnImagen" title="Salir de la partida">✕</button>
   </header>
 
   <main id="pantalla">
+
     <!-- ================= ZONA IZQUIERDA ================= -->
     <section id="zonaIzquierda">
-      <!-- Bomba: los datos se escriben sobre las pantallitas dibujadas en bomba.png -->
+
+      <!-- Bomba -->
       <div id="bomba">
         <div id="modulosBomba">
-          <div id="slotReloj" class="slot"><b id="tiempoModulo">02:00</b></div>
-          <div id="mod-serial" class="slot modulo"><div class="datos"></div></div>
-          <div id="mod-numeros" class="slot modulo"><div class="datos"></div></div>
-          <div id="mod-cables" class="slot modulo"><div class="datos"></div></div>
+
+          <div id="slotReloj" class="slot">
+            <b id="tiempoModulo">02:00</b>
+          </div>
+
+          <div id="mod-serial" class="slot modulo">
+            <div class="datos"></div>
+          </div>
+
+          <div id="mod-numeros" class="slot modulo">
+            <div class="datos"></div>
+          </div>
+
+          <div id="mod-cables" class="slot modulo">
+            <div class="datos"></div>
+          </div>
+
         </div>
       </div>
 
-      <!-- Fila de abajo: tabla de instrucciones + Alix -->
+      <!-- Fila inferior -->
       <div id="filaInferior">
+
         <div id="instrucciones">
+
           <div id="botonesAyuda">
             <button id="btnComo" class="btnImagen">¿Cómo se hace?</button>
             <button id="btnPista" class="btnImagen">Pista</button>
             <button id="btnEjemplo" class="btnImagen">Ver ejemplo</button>
           </div>
+
           <div id="contenidoInstr">
             <p id="nombreModulo"></p>
             <p id="consigna"></p>
+
             <h4 id="tituloConsejos">CONSEJOS</h4>
             <ul id="consejos"></ul>
           </div>
+
         </div>
+
         <div id="zonaAlix">
           <p id="alix"></p>
           <div id="alixPersonaje" data-cara="neutral"></div>
         </div>
+
       </div>
     </section>
 
     <!-- ================= ZONA DERECHA ================= -->
     <section id="zonaDerecha">
-      <!-- Consola de código: se escribe directo sobre Consola_de_Codigo.png -->
+
+      <!-- Consola de código -->
       <div id="consolaCodigo">
+
         <span id="tabLenguaje" class="tab"></span>
+
         <div id="cuerpoCodigo">
-          <div id="areaEditor"><div id="lineas"></div><textarea id="editor" spellcheck="false" wrap="off"></textarea></div>
-          <aside id="panelEjemplos"><h4 id="tituloEjemplos">Ejemplos</h4><pre id="ejemplo"></pre></aside>
+
+          <div id="areaEditor">
+            <div id="lineas"></div>
+            <textarea id="editor" spellcheck="false" wrap="off"></textarea>
+          </div>
+
+          <aside id="panelEjemplos">
+            <h4 id="tituloEjemplos">Ejemplos</h4>
+            <pre id="ejemplo"></pre>
+          </aside>
+
         </div>
-        <div id="barraAcciones"><div id="bloques"></div><button id="btnEjecutar" class="btnImagen">▶ Ejecutar</button></div>
+
+        <div id="barraAcciones">
+          <div id="bloques"></div>
+          <button id="btnEjecutar" class="btnImagen">▶ Ejecutar</button>
+        </div>
+
       </div>
 
-      <!-- Consola de salida: se escribe directo sobre consola.png -->
+      <!-- Consola de salida -->
       <div id="consolaSalida">
-        <button id="btnCompilacion" class="btnImagen">Ver compilación</button>
+
+        <button id="btnCompilacion" class="btnImagen">
+          Ver compilación
+        </button>
+
         <div id="terminal"></div>
+
         <div id="panelCompilacion" class="oculto">
+
           <div id="tabsCompilacion">
-            <button data-tab="tokens">Tokens</button><button data-tab="arbol">Árbol</button>
-            <button data-tab="simbolos">Símbolos</button><button data-tab="codigo">Código intermedio</button>
+            <button data-tab="tokens">Tokens</button>
+            <button data-tab="arbol">Árbol</button>
+            <button data-tab="simbolos">Símbolos</button>
+            <button data-tab="codigo">Código intermedio</button>
           </div>
+
           <pre id="contenidoCompilacion"></pre>
+
         </div>
       </div>
+
     </section>
   </main>
 
   <!-- ================= PANTALLAS DE INICIO Y FIN ================= -->
+
   <div id="inicio" class="velo">
-    <div class="tarjeta"><h2>BOMB DEFUSE</h2><p>Elige tu lenguaje:</p>
-      <button id="elegirPython">Python</button> <button id="elegirC">C</button></div>
-  </div>
-  <div id="fin" class="velo oculto">
-    <div class="tarjeta"><h2 id="textoFin"></h2><button id="nuevaPartida">Nueva partida</button></div>
+    <div class="tarjeta">
+      <h2>BOMB DEFUSE</h2>
+      <p>Elige tu lenguaje:</p>
+
+      <button id="elegirPython">Python</button>
+      <button id="elegirC">C</button>
+    </div>
   </div>
 
-  <!-- Orden importante: primero el compilador, luego las reglas, al final el juego -->
+  <div id="fin" class="velo oculto">
+    <div class="tarjeta">
+      <h2 id="textoFin"></h2>
+      <button id="nuevaPartida">Nueva partida</button>
+    </div>
+  </div>
+
+  <!-- ================= SCRIPTS DEL COMPILADOR ================= -->
+
   <script src="scripts/compilador/errores.js"></script>
   <script src="scripts/compilador/lexer.js"></script>
   <script src="scripts/compilador/parser.js"></script>
@@ -96,10 +177,67 @@
   <script src="scripts/compilador/generador.js"></script>
   <script src="scripts/compilador/vm.js"></script>
   <script src="scripts/compilador/compilador.js"></script>
+
+  <!-- ================= SCRIPTS DEL JUEGO ================= -->
+
   <script src="scripts/juego/reglas.js"></script>
   <script src="scripts/juego/datos.js"></script>
   <script src="scripts/juego/verificador.js"></script>
   <script src="scripts/juego/bloques.js"></script>
   <script src="scripts/juego/juego.js"></script>
+
+  <!-- ================= CONTROL DE MÚSICA ================= -->
+
+  <script>
+    const musica = document.getElementById("musicaFondo");
+
+    // Volumen inicial
+    musica.volume = 0.90;
+
+    // Reproducir música al elegir Python
+    document.getElementById("elegirPython").addEventListener("click", () => {
+      musica.play().catch(error => {
+        console.log("No se pudo reproducir la música:", error);
+      });
+    });
+
+    // Reproducir música al elegir C
+    document.getElementById("elegirC").addEventListener("click", () => {
+      musica.play().catch(error => {
+        console.log("No se pudo reproducir la música:", error);
+      });
+    });
+
+    // Detener música al salir de la partida
+    document.getElementById("btnCerrar").addEventListener("click", () => {
+      musica.pause();
+      musica.currentTime = 0;
+    });
+
+    // Detener música cuando termina la partida
+    const pantallaFin = document.getElementById("fin");
+
+    const observadorFin = new MutationObserver(() => {
+      if (!pantallaFin.classList.contains("oculto")) {
+        musica.pause();
+        musica.currentTime = 0;
+      }
+    });
+
+    observadorFin.observe(pantallaFin, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+
+    // Volver a reproducir música al iniciar una nueva partida
+    document.getElementById("nuevaPartida").addEventListener("click", () => {
+      musica.currentTime = 0;
+
+      musica.play().catch(error => {
+        console.log("No se pudo reproducir la música:", error);
+      });
+    });
+  </script>
+
 </body>
 </html>
