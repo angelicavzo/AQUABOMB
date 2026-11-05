@@ -401,3 +401,50 @@ button:hover { filter: brightness(1.1); }
 #lienzoJuego { width: min(96vw, calc(86vh * 1.6)); height: auto; border: 6px solid #f7c948; border-radius: 14px; background: #1a0f33; }
 #btnSalirJuego { position: absolute; right: 14px; bottom: 54px; background: #f7c948; color: #3b2a14; border: 3px solid #3b2a14; }
 #ayudaJuego { color: #fff; margin: 8px 0 0; font-size: 14px; }
+
+/* ================= CELEBRACIÓN DE VICTORIA (scripts/juego/celebracion.js) =================
+   Capa por encima del juego (y de la pantalla de victoria, que aparece debajo al final).
+   Bloquea los clics: la interfaz queda congelada mientras dura la animación. */
+#celebracion { position: fixed; inset: 0; z-index: 50; pointer-events: all; cursor: default; overflow: hidden; }
+#celebracionLienzo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
+#celebracionVelo { position: absolute; inset: 0; z-index: 1; opacity: 0; background: radial-gradient(circle at 50% 50%, rgba(0, 25, 60, .35) 0%, rgba(0, 15, 40, .88) 65%); }
+#celebracionOscuro { position: absolute; inset: 0; z-index: 4; opacity: 0; background: #020a18; }
+/* Papel de la receta: la envoltura lleva posición, escala y sombra; el papel, el borde irregular y las arrugas */
+#recetaEnvoltura {
+  position: absolute; left: 50%; top: 50%; z-index: 3; opacity: 0; transform-origin: 50% 50%;
+  width: min(34vw, 44vh, 440px); aspect-ratio: 5 / 4;   /* deja ver la hamburguesa abierta detrás */
+  filter: drop-shadow(0 18px 18px rgba(40, 20, 0, .45)) drop-shadow(0 3px 2px rgba(40, 20, 0, .35));
+  will-change: transform, opacity;
+}
+#recetaPapel {
+  --arrugas: 1;
+  position: relative; width: 100%; height: 100%; box-sizing: border-box; padding: 9% 10%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .6em;
+  color: #4a2d12; filter: url(#arrugaPapel);
+  background:
+    radial-gradient(ellipse at 18% 22%, rgba(160, 110, 50, .18), transparent 40%),
+    radial-gradient(ellipse at 82% 78%, rgba(150, 100, 40, .2), transparent 45%),
+    radial-gradient(ellipse at 50% 50%, #fbf0d2 0%, #f1dcab 70%, #e2c385 100%);
+}
+#recetaPapel::before {   /* pliegues: más marcados cuanto más arrugado (--arrugas) */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--arrugas);
+  background:
+    linear-gradient(115deg, transparent 31%, rgba(120, 80, 30, .28) 32%, rgba(255, 255, 240, .35) 33.5%, transparent 35%),
+    linear-gradient(62deg, transparent 55%, rgba(120, 80, 30, .25) 56%, rgba(255, 255, 240, .3) 57.5%, transparent 59%),
+    linear-gradient(170deg, transparent 47%, rgba(120, 80, 30, .22) 48%, rgba(255, 255, 240, .3) 49.5%, transparent 51%),
+    linear-gradient(20deg, transparent 72%, rgba(120, 80, 30, .2) 73%, transparent 75%),
+    linear-gradient(140deg, transparent 15%, rgba(120, 80, 30, .2) 16%, transparent 18%);
+}
+#recetaPapel::after {    /* borde tostado, como papel viejo */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 28px rgba(140, 85, 25, .45), inset 0 0 6px rgba(110, 60, 15, .5);
+}
+#recetaTitulo {
+  position: relative; z-index: 1; margin: 0; opacity: 0;
+  font: 400 clamp(30px, 5vh, 58px)/1 var(--fuente-titulo); letter-spacing: .08em; color: #c0391b;
+  -webkit-text-stroke: 2px #5a1a08; paint-order: stroke fill; text-shadow: 0 3px 0 #5a1a08;
+}
+#recetaTexto {
+  position: relative; z-index: 1; margin: 0; opacity: 0; max-width: 92%;
+  font: italic 800 clamp(14px, 2.2vh, 24px)/1.3 var(--fuente); color: #4a2d12;
+}
