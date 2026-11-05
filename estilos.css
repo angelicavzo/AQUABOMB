@@ -14,7 +14,7 @@
   /* ===== 2. TAMAÑOS DE LAS ZONAS ===== */
   --alto-bomba: 1.6;          /* sube este número para una bomba más grande */
   --alto-instrucciones: 1;    /* sube este número para instrucciones más grandes */
-  --ancho-instrucciones: 84%; /* el resto queda para Alix */
+  --ancho-instrucciones: 78%; /* el resto queda para Alix */
 
   /* ===== 3. POSICIÓN DE LOS DATOS SOBRE LA BOMBA =====
      Proporción de bomba.png = ancho ÷ alto en píxeles (clic derecho → Propiedades → Detalles). */
@@ -53,18 +53,15 @@ button:hover { filter: brightness(1.1); }
 
 /* ================= ENCABEZADO (todo en CSS) ================= */
 #encabezado { display: flex; align-items: center; gap: 1.6vw; padding: 1vh 1.6vw .2vh; }
+/* Título con tu imagen (assets/titulo.png, 2152 × 731).
+   La imagen tiene margen transparente; se recorta a la parte visible (x 26–2132, y 141–535 → 2106 × 394)
+   ampliando el fondo y desplazándolo, así el letrero llena su caja sin deformarse. */
 #titulo {
-  position: relative; background: linear-gradient(#f8d58d, var(--madera));
-  border: 4px solid var(--madera-oscura); border-radius: 10px;
-  box-shadow: inset 0 -5px 0 rgba(154,106,46,.35), 0 4px 0 rgba(0,0,0,.25);
-  padding: .5vh 3vw; transform: rotate(-.6deg);
+  flex: none; height: clamp(46px, 7.5vh, 86px); aspect-ratio: 2106 / 394;   /* cambia el 7.5vh para agrandarlo */
+  background: url("assets/titulo.png") 56.5% 41.8% / 102.2% auto no-repeat;
+  filter: drop-shadow(0 4px 3px rgba(0,0,0,.25));
 }
-#titulo::before, #titulo::after {
-  content: ""; position: absolute; top: 50%; width: 9px; height: 9px; margin-top: -4px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff6, #6b4a1e 60%);
-}
-#titulo::before { left: 10px; } #titulo::after { right: 10px; }
-#titulo h1 { margin: 0; font: 400 clamp(20px, 2.4vw, 44px) var(--fuente-titulo); color: var(--azul-titulo); letter-spacing: 1px; white-space: nowrap; }
+#titulo h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }  /* solo para lectores de pantalla */
 
 .ovalo {
   display: flex; align-items: center; gap: 12px; padding: .4vh 1.5vw; white-space: nowrap;
@@ -169,19 +166,33 @@ button:hover { filter: brightness(1.1); }
 #consejos li::before { content: "☆ "; color: #e2603a; font-weight: 800; }
 
 /* ================= ALIX ================= */
-#zonaAlix { flex: 1; min-width: 0; margin-right: -2.5vw; /* usa también el espacio entre columnas */ position: relative; display: flex; flex-direction: column; }
+#zonaAlix { flex: 1; min-width: 0; margin-right: -2.4vw; /* usa también el espacio entre columnas, sin llegar a la consola */ position: relative; display: flex; flex-direction: column; }
 #alix {
-  position: relative; margin: 0; padding: 8px 12px; border-radius: 14px;
+  position: relative; margin: 0; padding: 8px 12px; border-radius: 14px; flex: none;
+  max-height: 58%; overflow-y: auto; scrollbar-width: none;   /* el globo nunca crece fuera de su zona */
   background: #fffdf5; color: var(--tinta); border: 3px solid var(--madera-oscura);
   font-size: clamp(11px, .78vw, 14px); line-height: 1.35; box-shadow: 0 3px 0 rgba(0,0,0,.2);
 }
 #alix:empty { display: none; }
-#alix::after { /* piquito del globo, apunta a Alix */
-  content: ""; position: absolute; left: 30px; bottom: -11px; width: 16px; height: 16px;
+/* piquito del globo, apunta a Alix. Va en #alixPersonaje porque el globo tiene scroll y lo recortaría */
+#alix:empty + #alixPersonaje::after { display: none; }
+#alixPersonaje::after {
+  content: ""; position: absolute; left: 30px; top: -19px; width: 16px; height: 16px;
   background: #fffdf5; border-right: 3px solid var(--madera-oscura); border-bottom: 3px solid var(--madera-oscura);
   transform: rotate(45deg);
 }
-#alixPersonaje { flex: 1; min-height: 0; margin-top: 10px; background: var(--img-alix) bottom center / contain no-repeat; }
+#alix::-webkit-scrollbar { display: none; }
+/* Alix (assets/alix.png, 1242 × 1266). La imagen tiene mucho margen transparente; se recorta a la
+   figura (x 123–1118, y 156–1164 → 995 × 1008) para que ocupe todo el espacio disponible. */
+#alixPersonaje {
+  flex: 1; min-height: 0; margin-top: 14px; container-type: size; position: relative;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+#alixPersonaje::before {
+  content: ""; width: min(100cqw, 100cqh * 995 / 1008); aspect-ratio: 995 / 1008;
+  background: var(--img-alix) 49.8% 60.5% / 124.8% auto no-repeat;
+  filter: drop-shadow(0 6px 4px rgba(0,0,0,.3));
+}
 
 /* ================= CONSOLA DE CÓDIGO ================= */
 #consolaCodigo { position: relative; background: var(--img-consola-codigo) center / 100% 100% no-repeat; }
@@ -237,6 +248,26 @@ button:hover { filter: brightness(1.1); }
 }
 .tarjeta h2 { font: 400 36px var(--fuente-titulo); color: var(--azul-titulo); margin: 0 0 8px; }
 .tarjeta button { font: 400 20px var(--fuente-titulo); padding: 10px 28px; margin: 6px; background: var(--rosa); color: #2b1d47; border: 3px solid #3b2a5a; box-shadow: 0 4px 0 #3b2a5a; }
+
+/* Elegir lenguaje: assets/elige_lenguaje.png (1635 × 962) con dos zonas de clic encima.
+   Las zonas están medidas en píxeles sobre la imagen original y convertidas a %,
+   así siguen alineadas con los botones dibujados a cualquier tamaño de ventana.
+     Python: x 355–812, y 588–762      C: x 852–1283, y 588–762 */
+#eligeLenguaje {
+  position: relative; width: min(78vw, 82vh * 1635 / 962); aspect-ratio: 1635 / 962;
+  filter: drop-shadow(0 10px 12px rgba(0,0,0,.35));
+}
+#eligeLenguaje img { display: block; width: 100%; height: 100%; user-select: none; }
+#eligeLenguaje .zonaClic {
+  position: absolute; top: 61.12%; height: 18.09%;            /* 588 / 962 y 174 / 962 */
+  padding: 0; margin: 0; border: 0; border-radius: 4.5% / 14%; background: transparent;
+  color: transparent; font-size: 0; transition: background .12s, box-shadow .12s;
+}
+#elegirPython { left: 21.71%; width: 27.95%; }                 /* 355 / 1635 y 457 / 1635 */
+#elegirC      { left: 52.11%; width: 26.36%; }                 /* 852 / 1635 y 431 / 1635 */
+#eligeLenguaje .zonaClic:hover { background: rgba(255,255,255,.18); filter: none; }
+#eligeLenguaje .zonaClic:active { background: rgba(0,40,90,.15); }
+#eligeLenguaje .zonaClic:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 /* ================= BOTONES CON TUS IMÁGENES (assets/boton_*.png) =================
    El texto del botón ya viene dibujado en la imagen, así que el texto HTML se oculta

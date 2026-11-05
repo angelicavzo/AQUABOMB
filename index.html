@@ -27,7 +27,8 @@
   <!-- ================= ENCABEZADO ================= -->
   <header id="encabezado">
     <div id="titulo">
-      <h1>BOMB DEFUSE | BAJO EL MAR</h1>
+      <h1>AQUA BOMB</h1>  <!-- el texto queda oculto: se ve assets/titulo.png -->
+
     </div>
 
     <div id="relojTotal" class="ovalo">
@@ -156,12 +157,12 @@
   <!-- ================= PANTALLAS DE INICIO Y FIN ================= -->
 
   <div id="inicio" class="velo">
-    <div class="tarjeta">
-      <h2>BOMB DEFUSE</h2>
-      <p>Elige tu lenguaje:</p>
-
-      <button id="elegirPython">Python</button>
-      <button id="elegirC">C</button>
+    <!-- La imagen ya trae el recuadro y los dos botones dibujados.
+         Los <button> son zonas transparentes colocadas encima de cada botón (ver estilos.css). -->
+    <div id="eligeLenguaje">
+      <img src="assets/elige_lenguaje.png" alt="Aqua Bomb: elige tu lenguaje" draggable="false">
+      <button id="elegirPython" class="zonaClic" aria-label="Python">Python</button>
+      <button id="elegirC" class="zonaClic" aria-label="C">C</button>
     </div>
   </div>
 
