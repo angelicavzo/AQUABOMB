@@ -22,7 +22,8 @@
     salida: 1500,         // oscurecimiento y aparición de ganaste_juego1.png
   };
   // hamburguesa.lottie tiene 7 fotogramas a 24 fps: dura solo 0,29 s. Al 45–60 % seguiría durando
-  // medio segundo y no se apreciaría la apertura, así que se reproduce al ~12 % (≈ T.apertura).
+  // medio segundo y no se apreciaría la apertura, así que se reproduce al ~12 % (≈ T.apertura),
+  // con un morph entre fotogramas para que el movimiento sea continuo (ver dibujarMorph).
   const VELOCIDAD_LOTTIE = 0.12;
   const CANTIDAD_LLUVIA = 26;            // hamburguesas que caen (además de la protagonista)
   const ALTO_LLUVIA = 0.13;              // alto visible de cada hamburguesa = 13 % del alto de la pantalla
@@ -93,17 +94,69 @@
     const recursos = Object.fromEntries(anim.assets.map(a => [a.id, a]));
     // Capas de imagen ordenadas por el fotograma en que aparecen (ip). Se respeta su posición/escala.
     const capas = anim.layers.filter(l => l.ty === 2).sort((a, b) => a.ip - b.ip);
+    // Cada fotograma se pasa a un lienzo del tamaño de la composición (anim.w × anim.h) con su posición
+    // y escala aplicadas: así todos se comparan y se dibujan en el mismo sistema de coordenadas.
     const fotogramas = await Promise.all(capas.map(async l => {
       const a = recursos[l.refId];
       const blob = a.p.startsWith("data:") ? await (await fetch(a.p)).blob() : await leer((a.u || "") + a.p);
-      const img = await createImageBitmap(blob);
+      const bmp = await createImageBitmap(blob);
       const ks = l.ks || {}, val = (k, d) => (k && !k.a && Array.isArray(k.k)) ? k.k : d;
       const [px, py] = val(ks.p, [0, 0]), [ax, ay] = val(ks.a, [0, 0]), [sx, sy] = val(ks.s, [100, 100]).map(v => v / 100);
-      const x = px - ax * sx, y = py - ay * sy, w = a.w * sx, h = a.h * sy;
-      const b = limitesVisibles(img, 0, 0), fx = w / img.width, fy = h / img.height;
-      return { img, x, y, w, h, vis: { cx: x + b.cx * fx, cy: y + b.cy * fy, w: b.w * fx, h: b.h * fy } };
+      const img = document.createElement("canvas"); img.width = anim.w; img.height = anim.h;
+      img.getContext("2d").drawImage(bmp, px - ax * sx, py - ay * sy, a.w * sx, a.h * sy);
+      const b = limitesVisibles(img, 0, 0);
+      return { img, x: 0, y: 0, w: anim.w, h: anim.h, vis: { cx: b.cx, cy: b.cy, w: b.w, h: b.h }, filas: firmaFilas(img) };
     }));
-    return { fotogramas, duracionMs: (anim.op - anim.ip) / anim.fr * 1000 };
+    // Correspondencia de filas entre cada fotograma y el siguiente (para el morph de la apertura)
+    const morphs = fotogramas.slice(0, -1).map((f, i) => alinearFilas(f.filas, fotogramas[i + 1].filas));
+    return { fotogramas, morphs, duracionMs: (anim.op - anim.ip) / anim.fr * 1000 };
+  }
+
+  // ---------- Morph vertical entre fotogramas ----------
+  // La animación original solo tiene 7 imágenes, así que entre una y otra se ven saltos. Como la hamburguesa
+  // se abre en vertical, se calcula qué fila de un fotograma corresponde a qué fila del siguiente
+  // (alineamiento DTW sobre color y opacidad de cada fila) y se dibujan las posiciones intermedias:
+  // cada ingrediente se desliza de su sitio al nuevo y los huecos entre capas se abren de forma continua.
+  function firmaFilas(lienzo) {
+    const { width: w, height: h } = lienzo, d = lienzo.getContext("2d").getImageData(0, 0, w, h).data, filas = [];
+    for (let y = 0; y < h; y++) {
+      let a = 0, r = 0, g = 0, b = 0, x0 = w, x1 = -1;
+      for (let x = 0; x < w; x++) {
+        const k = (y * w + x) * 4, al = d[k + 3] / 255;
+        if (al > .08) { a += al; r += d[k] * al; g += d[k + 1] * al; b += d[k + 2] * al; if (x < x0) x0 = x; x1 = x; }
+      }
+      filas.push(a > 0 ? { a: a / w, r: r / a / 255, g: g / a / 255, b: b / a / 255, ancho: (x1 - x0 + 1) / w } : { a: 0, r: 0, g: 0, b: 0, ancho: 0 });
+    }
+    return filas;
+  }
+  function alinearFilas(A, B) {
+    const n = A.length, m = B.length, INF = 1e9, coste = new Float64Array(n * m), PASO = .004;   // PASO: prefiere avanzar en diagonal
+    const dist = (p, q) => 3 * (p.a - q.a) ** 2 + 2 * (p.ancho - q.ancho) ** 2 + Math.min(p.a, q.a) * 4 * ((p.r - q.r) ** 2 + (p.g - q.g) ** 2 + (p.b - q.b) ** 2);
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+      const c = dist(A[i], B[j]);
+      if (!i && !j) { coste[0] = c; continue; }
+      const d = i && j ? coste[(i - 1) * m + j - 1] : INF, u = i ? coste[(i - 1) * m + j] + PASO : INF, l = j ? coste[i * m + j - 1] + PASO : INF;
+      coste[i * m + j] = c + Math.min(d, u, l);
+    }
+    // Camino óptimo (de atrás hacia adelante) y se agrupa en tramos: D = ambos avanzan, I = solo A, J = solo B
+    const pasos = []; let i = n - 1, j = m - 1;
+    while (i > 0 || j > 0) {
+      const d = i && j ? coste[(i - 1) * m + j - 1] : INF, u = i ? coste[(i - 1) * m + j] + PASO : INF, l = j ? coste[i * m + j - 1] + PASO : INF;
+      if (d <= u && d <= l) { pasos.push("D"); i--; j--; } else if (u <= l) { pasos.push("I"); i--; } else { pasos.push("J"); j--; }
+    }
+    pasos.reverse();
+    const tramos = []; i = 0; j = 0;
+    for (const p of pasos) {
+      const ult = tramos[tramos.length - 1];
+      if (ult && ult.tipo === p) ult.n++; else tramos.push({ tipo: p, i, j, n: 1 });
+      if (p !== "J") i++; if (p !== "I") j++;
+    }
+    // Opacidad media de las filas que aparecen o desaparecen (para no "estirar" bordes sobre un hueco)
+    for (const t of tramos) {
+      if (t.tipo === "J") t.opB = B.slice(t.j, t.j + t.n).reduce((s, f) => s + f.a, 0) / t.n;
+      if (t.tipo === "I") t.opA = A.slice(t.i, t.i + t.n).reduce((s, f) => s + f.a, 0) / t.n;
+    }
+    return tramos;
   }
   const cargando = cargarHamburguesa().catch(e => { console.warn("No se pudo cargar hamburguesa.lottie:", e); return null; });
 
@@ -175,7 +228,7 @@
       arrancar(datos);
     });
 
-    function arrancar({ fotogramas }) {
+    function arrancar({ fotogramas, morphs }) {
       const f1 = fotogramas[0].vis, fN = fotogramas[fotogramas.length - 1].vis;
       // Escalas (px de pantalla por px del lienzo Lottie), calculadas con el área VISIBLE de cada fotograma
       const kLluvia = () => H * ALTO_LLUVIA / f1.h;
@@ -186,6 +239,30 @@
         const fr = fotogramas[i];
         g.save(); g.globalAlpha = alfa; g.translate(x, y); if (rot) g.rotate(rot); g.scale(k, k);
         g.drawImage(fr.img, fr.x - ancx, fr.y - ancy, fr.w, fr.h);
+        g.restore();
+      }
+      // Posición intermedia f (0–1) entre el fotograma i y el i+1, deslizando cada tramo de filas
+      // desde su altura en el primero hasta su altura en el segundo.
+      function dibujarMorph(i, f, x, y, k, ancx, ancy) {
+        const A = fotogramas[i].img, B = fotogramas[i + 1].img, ancho = A.width, tramos = morphs[i];
+        const w = suave(f), alfaA = 1 - w * w, alfaB = w;
+        g.save(); g.translate(x, y); g.scale(k, k); g.translate(-ancx, -ancy);
+        const capa = (img, alfa, fuente) => {
+          if (alfa <= .002) return;
+          g.globalAlpha = alfa; let yd = 0;
+          for (const t of tramos) {
+            const alto = t.tipo === "D" ? t.n : t.tipo === "I" ? t.n * (1 - f) : t.n * f;
+            const src = fuente(t);
+            if (src && alto > .01) g.drawImage(img, 0, src[0], ancho, src[1], 0, yd, ancho, alto + .6);   // +0.6: sin rayas entre tramos
+            yd += alto;
+          }
+        };
+        // Una fila suelta solo se estira en tramos cortos (≤ 2 filas): estirarla más dibuja rayas.
+        // Donde se abre un hueco o aparece contenido nuevo, simplemente se deja ver el otro fotograma.
+        // A: sus filas se mueven hacia donde estarán en B
+        capa(A, alfaA, t => t.tipo === "J" ? (t.n <= 2 && t.opB >= .15 ? [t.i, 1] : null) : [t.i, t.n]);
+        // B: llega desde la posición que tenían esas filas en A
+        capa(B, alfaB, t => t.tipo === "I" ? (t.n <= 2 && t.opA >= .15 ? [t.j, 1] : null) : [t.j, t.n]);
         g.restore();
       }
 
@@ -263,13 +340,12 @@
         if (t >= a0) {
           const n = fotogramas.length;
           const u = entraSale(tramo(t, a0, a1));
-          const pos = u * (n - 1), i = Math.min(n - 1, Math.floor(pos));
-          const frac = suave(tramo(pos - i, .55, 1));                           // fundido corto entre fotogramas
+          const pos = u * (n - 1), i = Math.min(n - 1, Math.floor(pos)), f = pos - i;
           // el punto de anclaje pasa del centro de la hamburguesa cerrada al de la abierta (queda centrada)
           const ancx = mezcla(f1.cx, fN.cx, u), ancy = mezcla(f1.cy, fN.cy, u);
           const k = kFinal();
-          dibujar(i, W / 2, H / 2, k, 0, 1, ancx, ancy);
-          if (frac > 0 && i < n - 1) dibujar(i + 1, W / 2, H / 2, k, 0, frac, ancx, ancy);
+          if (i < n - 1 && f > 0) dibujarMorph(i, f, W / 2, H / 2, k, ancx, ancy);   // movimiento continuo
+          else dibujar(i, W / 2, H / 2, k, 0, 1, ancx, ancy);
           // al terminar queda congelada en el último fotograma (no se reinicia ni desaparece)
         }
 
