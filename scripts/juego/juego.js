@@ -8,20 +8,30 @@ const $ = id => document.getElementById(id);
 GENERADORES.numeros = () => Array.from({ length: 5 }, () => rnd(1, 30));
 const mmss = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
 
-const estado = { lenguaje: null, partida: [], activo: 0, tModulo: 0, tTotal: 0, reloj: null, pistas: 0, ultima: null, errorLinea: null, fin: true };
+// Estados de BOMB DEFUSE. Solo se pasa a VICTORIA o DERROTA desde EN_JUEGO, y una sola vez.
+const FASE = { INICIO: "inicio", EN_JUEGO: "en_juego", VICTORIA: "victoria", DERROTA: "derrota" };
+const estado = { fase: FASE.INICIO, lenguaje: null, partida: [], activo: 0, tModulo: 0, tTotal: 0, reloj: null, pistas: 0, ultima: null, errorLinea: null, fin: true };
 const editor = $("editor");
+
+function detenerReloj() { clearInterval(estado.reloj); estado.reloj = null; }
+function cambiarFase(fase) {
+  estado.fase = fase;
+  estado.fin = fase !== FASE.EN_JUEGO;   // "fin" bloquea editor, bloques, ejecutar y ayudas
+  editor.readOnly = estado.fin;
+}
 
 // ---------- inicio y fin ----------
 function iniciar(lenguaje) {
-  clearInterval(estado.reloj);
-  estado.lenguaje = lenguaje; estado.activo = 0; estado.fin = false; estado.pistas = 0; estado.ultima = null;
+  detenerReloj();                        // nunca quedan dos relojes activos
+  estado.lenguaje = lenguaje; estado.activo = 0; estado.pistas = 0; estado.ultima = null; estado.errorLinea = null;
+  cambiarFase(FASE.EN_JUEGO);
   estado.partida = MODULOS.map(m => {
     const regla = elegirRegla(m), datos = generarDatos(m, regla);
     return { m, regla, datos, resuelto: false, codigo: textoInicial(m, datos, lenguaje) };
   });
   reglasPrevias = estado.partida.map(p => p.regla.id);
   estado.tTotal = TIEMPO_TOTAL_SEGUNDOS; estado.tModulo = TIEMPO_MODULO_SEGUNDOS;
-  $("inicio").classList.add("oculto"); $("fin").classList.add("oculto");
+  $("inicio").classList.add("oculto"); ocultarResultado();
   const nom = lenguaje === "python" ? "Python" : "C";
   $("tituloEjemplos").textContent = `Ejemplos de ${nom}`;
   $("tabLenguaje").textContent = nom;
@@ -31,16 +41,65 @@ function iniciar(lenguaje) {
   estado.reloj = setInterval(tic, 1000);
 }
 function tic() {
+  if (estado.fase !== FASE.EN_JUEGO) return detenerReloj();
   estado.tModulo--; estado.tTotal--;
   if (estado.tModulo === 30) alix("Quedan 30 segundos. Ejecuta lo que llevas para ver qué sale.", "alerta");
+  // Se acabó el tiempo del módulo (cualquiera de los tres) → DERROTA
   if (estado.tModulo <= 0 || estado.tTotal <= 0) return terminar(false);
   renderRelojes();
 }
+// gano = true → VICTORIA (solo si los tres módulos están resueltos); false → DERROTA
 function terminar(gano) {
-  clearInterval(estado.reloj); estado.fin = true; renderRelojes();
+  if (estado.fase !== FASE.EN_JUEGO) return;                       // nunca dos resultados
+  if (gano && !estado.partida.every(p => p.resuelto)) return;      // victoria solo con los 3 módulos
+  detenerReloj();
+  cambiarFase(gano ? FASE.VICTORIA : FASE.DERROTA);
+  renderRelojes();
   alix(gano ? "¡Lo lograste! Desactivaste los tres módulos." : "Esta vez no alcanzó el tiempo. Inténtalo de nuevo.", gano ? "alegre" : "alerta");
-  $("textoFin").textContent = gano ? "¡Lo lograste! Desactivaste los tres módulos." : "💥 ¡BOOM! Esta vez no alcanzó el tiempo. En la próxima partida las reglas serán otras.";
+  mostrarResultado(gano ? "pantallaVictoria" : "pantallaDerrota");
+}
+
+// ---------- pantallas de resultado (imágenes con zonas de clic) ----------
+// Coloca cada zona de clic sobre su botón dibujado. data-zona está en píxeles de la imagen original:
+// se multiplican por factorX / factorY según el tamaño con el que se ve la imagen ahora mismo.
+function ajustarZonas(pantalla) {
+  const img = pantalla.querySelector("img");
+  const [anchoOriginal, altoOriginal] = img.dataset.original.split(" ").map(Number);
+  const factorX = img.clientWidth / anchoOriginal, factorY = img.clientHeight / altoOriginal;
+  pantalla.querySelectorAll(".zonaClic").forEach(b => {
+    const [x, y, w, h] = b.dataset.zona.split(" ").map(Number);
+    Object.assign(b.style, { left: x * factorX + "px", top: y * factorY + "px", width: w * factorX + "px", height: h * factorY + "px" });
+  });
+}
+// Recalcula cuando la imagen cambia de tamaño (ventana, pantalla completa) o termina de cargar
+const observadorZonas = new ResizeObserver(entradas => entradas.forEach(e => ajustarZonas(e.target.parentElement)));
+document.querySelectorAll(".pantallaResultado img").forEach(img => {
+  observadorZonas.observe(img);
+  img.addEventListener("load", () => ajustarZonas(img.parentElement));
+});
+function mostrarResultado(id) {
+  document.querySelectorAll(".pantallaResultado").forEach(p => p.classList.toggle("oculto", p.id !== id));
   $("fin").classList.remove("oculto");
+  ajustarZonas($(id));
+}
+function ocultarResultado() {
+  $("fin").classList.add("oculto");
+  document.querySelectorAll(".pantallaResultado").forEach(p => p.classList.add("oculto"));
+}
+// JUGAR DE NUEVO: BOMB DEFUSE desde cero, con el mismo lenguaje (nuevos retos, datos y relojes)
+function jugarDeNuevo() { if (estado.fase === FASE.VICTORIA || estado.fase === FASE.DERROTA) iniciar(estado.lenguaje); }
+// CONTINUAR / JUGAR BONUS: el siguiente minijuego de AQUA BOMB, con la navegación que ya existe (minijuego.js).
+// Debajo queda la selección de lenguaje, así al salir del minijuego se puede volver a jugar BOMB DEFUSE.
+function irAlSiguienteMinijuego() {
+  if (estado.fase !== FASE.VICTORIA && estado.fase !== FASE.DERROTA) return;
+  cambiarFase(FASE.INICIO); ocultarResultado(); $("inicio").classList.remove("oculto");
+  abrirMinijuego();
+}
+// SALIR: vuelve a la pantalla de introducción de AQUA BOMB (título + PLAY)
+function salirAlInicio() {
+  detenerReloj(); cambiarFase(FASE.INICIO); ocultarResultado(); $("inicio").classList.remove("oculto");
+  const musica = $("musicaFondo"); if (musica) { musica.pause(); musica.currentTime = 0; }
+  const splash = $("pantallaInicio"); if (splash) splash.classList.remove("splashOculto");
 }
 
 // ---------- panel izquierdo (bomba) ----------
@@ -184,6 +243,7 @@ function renderBloques() {
 }
 // Inserta el bloque donde está el cursor. Si tiene un espacio «para completar», lo deja seleccionado.
 function insertarBloque(codigo) {
+  if (estado.fin) return;                // en victoria/derrota el módulo ya no se puede tocar
   const inicio = editor.selectionStart;
   const a = codigo.indexOf("«"), b = codigo.indexOf("»");
   const limpio = codigo.replace(/[«»]/g, "");
@@ -251,9 +311,13 @@ document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => verTab(b.
 // ---------- botones de inicio, fin y salir ----------
 $("elegirPython").onclick = () => iniciar("python");
 $("elegirC").onclick = () => iniciar("c");
-$("nuevaPartida").onclick = () => { $("fin").classList.add("oculto"); $("inicio").classList.remove("oculto"); };
+$("derrotaJugarNuevo").onclick = jugarDeNuevo;
+$("derrotaBonus").onclick = irAlSiguienteMinijuego;
+$("victoriaContinuar").onclick = irAlSiguienteMinijuego;
+$("victoriaJugarNuevo").onclick = jugarDeNuevo;
+$("victoriaSalir").onclick = salirAlInicio;
 $("btnCerrar").onclick = () => {
   if (!estado.fin && !confirm("¿Salir de la partida? Se perderá el progreso.")) return;
-  clearInterval(estado.reloj); estado.fin = true;
-  $("fin").classList.add("oculto"); $("inicio").classList.remove("oculto");
+  detenerReloj(); cambiarFase(FASE.INICIO);
+  ocultarResultado(); $("inicio").classList.remove("oculto");
 };

@@ -11,8 +11,6 @@ const SONIDOS = {
   disparo:       { archivo: "assets/musica/disparo_burbujar.mp3", volumen: 0.6, inicio: 0, duracion: 0 },
   cangreburguer: { archivo: "assets/musica/cangreburguer.mp3",    volumen: 0.9, inicio: 0, duracion: 0 },
 };
-// Video que aparece al ganar la bomba. inicio/fin en segundos (fin: 0 = hasta el final)
-const VIDEO = { archivo: "assets/video/ganaste.mp4", volumen: 1.0, inicio: 0, fin: 0 };
 
 const sonando = {};
 function detenerSonido(nombre) {

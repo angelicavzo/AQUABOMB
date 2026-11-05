@@ -166,11 +166,25 @@
     </div>
   </div>
 
+  <!-- Pantallas de resultado de BOMB DEFUSE. Cada imagen ya trae sus botones dibujados:
+       los <button class="zonaClic"> son zonas transparentes encima de cada uno.
+       data-zona = "x y ancho alto" en píxeles de la imagen ORIGINAL; juego.js las escala
+       con factorX = anchoRenderizado / anchoOriginal y factorY = altoRenderizado / altoOriginal. -->
   <div id="fin" class="velo oculto">
-    <div class="tarjeta">
-      <h2 id="textoFin"></h2>
-      <button id="nuevaPartida">Nueva partida</button>
+
+    <div id="pantallaDerrota" class="pantallaResultado oculto">
+      <img src="assets/perdiste_juego1.png" alt="Perdiste: el sistema ha explotado" data-original="1774 887" draggable="false">
+      <button id="derrotaJugarNuevo" class="zonaClic" data-zona="474 562 426 183" aria-label="Jugar de nuevo"></button>
+      <button id="derrotaBonus"      class="zonaClic" data-zona="910 562 425 183" aria-label="Jugar bonus"></button>
     </div>
+
+    <div id="pantallaVictoria" class="pantallaResultado oculto">
+      <img src="assets/ganaste_juego1.png" alt="Ganaste: has desactivado la bomba" data-original="1671 941" draggable="false">
+      <button id="victoriaContinuar"   class="zonaClic" data-zona="398 602 354 176" aria-label="Continuar"></button>
+      <button id="victoriaJugarNuevo"  class="zonaClic" data-zona="762 604 298 168" aria-label="Jugar de nuevo"></button>
+      <button id="victoriaSalir"       class="zonaClic" data-zona="1070 612 286 162" aria-label="Salir"></button>
+    </div>
+
   </div>
 
   <!-- ================= SCRIPTS DEL COMPILADOR ================= -->
@@ -239,12 +253,14 @@
       attributeFilter: ["class"]
     });
 
-    // Volver a reproducir música al iniciar una nueva partida
-    document.getElementById("nuevaPartida").addEventListener("click", () => {
-      musica.currentTime = 0;
+    // Volver a reproducir música al jugar de nuevo (desde la pantalla de victoria o de derrota)
+    ["derrotaJugarNuevo", "victoriaJugarNuevo"].forEach(id => {
+      document.getElementById(id).addEventListener("click", () => {
+        musica.currentTime = 0;
 
-      musica.play().catch(error => {
-        console.log("No se pudo reproducir la música:", error);
+        musica.play().catch(error => {
+          console.log("No se pudo reproducir la música:", error);
+        });
       });
     });
   </script>
