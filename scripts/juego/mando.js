@@ -1,17 +1,27 @@
-// ===== mando.js ===== Control de Gamepad mapeado según mando.py
+// ===== mando.js ===== Control combinado de Gamepad + Teclado
 (function () {
   let ultimoEstadoSalto = false;
   let ultimoEstadoDisparo = false;
 
-  // Constantes de ejes y botones (basados en tu mando.py)
-  const EJE_IZQ_Y = 1;      // Eje Y del joystick izquierdo (Arriba/Abajo)
-  const EJE_DER_X = 2;      // Eje X del joystick derecho (Izquierda/Derecha)
+  // Constantes de ejes y botones
+  const EJE_IZQ_Y = 1;      
+  const EJE_DER_X = 2;      
+  const BTN_RB = 5;         
+  const EJE_RT = 5;         
   
-  const BTN_RB = 5;         // Botón R (Right Bumper)
-  const EJE_RT = 5;         // Gatillo R (Right Trigger)
-  
-  const UMBRAL_EJE = 0.30;  // Zona muerta para joysticks
-  const UMBRAL_GATILLO = 0.5; // Zona muerta para gatillos
+  const UMBRAL_EJE = 0.30;  
+  const UMBRAL_GATILLO = 0.5; 
+
+  // --- SISTEMA PARA ESCUCHAR EL TECLADO ---
+  // Guardamos el estado del teclado aquí para no pisarlo con el mando
+  const teclado = { ArrowLeft: false, ArrowRight: false, ArrowUp: false, ArrowDown: false };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code in teclado) teclado[e.code] = true;
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code in teclado) teclado[e.code] = false;
+  });
 
   function actualizarMando() {
     const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
@@ -20,10 +30,11 @@
     // Si no hay mando o el minijuego no está abierto, limpiamos teclas y salimos
     if (!gp || typeof minijuegoActivo !== 'function' || !minijuegoActivo()) {
       if (typeof J !== 'undefined' && J.teclas) {
-        J.teclas.ArrowLeft = false;
-        J.teclas.ArrowRight = false;
-        J.teclas.ArrowUp = false;
-        J.teclas.ArrowDown = false;
+        // Restauramos el estado real del teclado
+        J.teclas.ArrowLeft = teclado.ArrowLeft;
+        J.teclas.ArrowRight = teclado.ArrowRight;
+        J.teclas.ArrowUp = teclado.ArrowUp;
+        J.teclas.ArrowDown = teclado.ArrowDown;
       }
       requestAnimationFrame(actualizarMando);
       return;
@@ -35,49 +46,40 @@
     }
 
     // ==========================================
-    // 1. STICK DERECHO: Mover Izquierda / Derecha (EJE_DER_X = 2)
+    // 1. STICK DERECHO + TECLADO (Izquierda / Derecha)
     // ==========================================
     const rx = gp.axes[EJE_DER_X] || 0; 
+    
+    // Es verdadero si el teclado lo presiona O el mando lo mueve
+    const padLeft = rx < -UMBRAL_EJE;
+    const padRight = rx > UMBRAL_EJE;
 
-    if (rx > UMBRAL_EJE) {
-      J.teclas.ArrowRight = true;
-      J.teclas.ArrowLeft = false;
-    } else if (rx < -UMBRAL_EJE) {
-      J.teclas.ArrowLeft = true;
-      J.teclas.ArrowRight = false;
-    } else {
-      J.teclas.ArrowLeft = false;
-      J.teclas.ArrowRight = false;
-    }
+    J.teclas.ArrowLeft = teclado.ArrowLeft || padLeft;
+    J.teclas.ArrowRight = teclado.ArrowRight || padRight;
 
     // ==========================================
-    // 2. STICK IZQUIERDO: Arriba (Salta) / Abajo (Baja) (EJE_IZQ_Y = 1)
+    // 2. STICK IZQUIERDO + TECLADO (Arriba / Abajo)
     // ==========================================
     const ly = gp.axes[EJE_IZQ_Y] || 0;
-    
-    // Stick Izquierdo hacia ARRIBA
-    if (ly < -UMBRAL_EJE) { 
+    const padUp = ly < -UMBRAL_EJE;
+    const padDown = ly > UMBRAL_EJE;
+
+    J.teclas.ArrowUp = teclado.ArrowUp || padUp;
+    J.teclas.ArrowDown = teclado.ArrowDown || padDown;
+
+    // Control del salto (solo mando)
+    if (padUp) { 
       if (!ultimoEstadoSalto) {
         if (typeof saltar === 'function') saltar();
         ultimoEstadoSalto = true;
       }
-      J.teclas.ArrowUp = true; // Para subir escaleras
     } else {
       ultimoEstadoSalto = false;
-      J.teclas.ArrowUp = false;
-    }
-
-    // Stick Izquierdo hacia ABAJO
-    if (ly > UMBRAL_EJE) { 
-      J.teclas.ArrowDown = true; // Para bajar escaleras
-    } else {
-      J.teclas.ArrowDown = false;
     }
 
     // ==========================================
-    // 3. DISPARAR: Botón R / Gatillo R (BTN_RB = 5, EJE_RT = 5)
+    // 3. DISPARAR: Botón R / Gatillo R
     // ==========================================
-    // En navegadores el gatillo RT suele ir de -1 a 1 o 0 a 1, dependiendo del mando.
     const rtPresionado = (gp.axes[EJE_RT] < -UMBRAL_GATILLO) || (gp.axes[EJE_RT] > UMBRAL_GATILLO);
     const rbPresionado = gp.buttons[BTN_RB] && gp.buttons[BTN_RB].pressed;
     
@@ -95,15 +97,6 @@
     requestAnimationFrame(actualizarMando);
   }
 
-  // Iniciar el bucle de escucha del mando
+  // Iniciar el bucle
   requestAnimationFrame(actualizarMando);
-
-  // Avisar en consola cuando se conecta/desconecta
-  window.addEventListener("gamepadconnected", (e) => {
-    console.log("🎮 Mando conectado:", e.gamepad.id);
-  });
-  
-  window.addEventListener("gamepaddisconnected", (e) => {
-    console.log("🎮 Mando desconectado:", e.gamepad.id);
-  });
 })();
