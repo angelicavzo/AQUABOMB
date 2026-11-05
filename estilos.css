@@ -270,13 +270,13 @@ button:hover { filter: brightness(1.1); }
 #eligeLenguaje .zonaClic:active { background: rgba(0,40,90,.15); }
 #eligeLenguaje .zonaClic:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-/* Victoria / derrota: la imagen completa reemplaza la interfaz del minijuego (se ve entera, sin recortes).
+/* Victoria / derrota: la imagen ocupa TODA la pantalla (como cover: llena sin deformarse; si la ventana
+   tiene otra proporción, solo se recorta un poco del borde, nunca los botones del centro).
    Las zonas de clic las coloca juego.js (ajustarZonas) a partir de data-zona y del tamaño real de la imagen. */
-#fin { background: #0b3d6b var(--img-fondo) center / cover no-repeat; }
-.pantallaResultado { position: relative; line-height: 0; }
+#fin { background: #0b3d6b; }
+.pantallaResultado { position: absolute; inset: 0; overflow: hidden; line-height: 0; }
 .pantallaResultado img {
-  display: block; max-width: 100vw; max-height: 100vh; width: auto; height: auto; user-select: none;
-  box-shadow: 0 0 40px rgba(0,0,0,.35);
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; user-select: none;
 }
 .pantallaResultado .zonaClic {
   position: absolute; padding: 0; margin: 0; border: 0; border-radius: 18% / 40%; background: transparent;

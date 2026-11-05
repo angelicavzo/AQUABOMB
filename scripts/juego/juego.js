@@ -62,13 +62,18 @@ function terminar(gano) {
 // ---------- pantallas de resultado (imágenes con zonas de clic) ----------
 // Coloca cada zona de clic sobre su botón dibujado. data-zona está en píxeles de la imagen original:
 // se multiplican por factorX / factorY según el tamaño con el que se ve la imagen ahora mismo.
+// La imagen llena la pantalla con object-fit: cover, así que se calcula su tamaño renderizado real
+// (puede ser más grande que la pantalla) y cuánto queda desplazada por el recorte centrado.
 function ajustarZonas(pantalla) {
   const img = pantalla.querySelector("img");
   const [anchoOriginal, altoOriginal] = img.dataset.original.split(" ").map(Number);
-  const factorX = img.clientWidth / anchoOriginal, factorY = img.clientHeight / altoOriginal;
+  const escala = Math.max(img.clientWidth / anchoOriginal, img.clientHeight / altoOriginal);
+  const anchoRenderizado = anchoOriginal * escala, altoRenderizado = altoOriginal * escala;
+  const factorX = anchoRenderizado / anchoOriginal, factorY = altoRenderizado / altoOriginal;
+  const desplX = (img.clientWidth - anchoRenderizado) / 2, desplY = (img.clientHeight - altoRenderizado) / 2;
   pantalla.querySelectorAll(".zonaClic").forEach(b => {
     const [x, y, w, h] = b.dataset.zona.split(" ").map(Number);
-    Object.assign(b.style, { left: x * factorX + "px", top: y * factorY + "px", width: w * factorX + "px", height: h * factorY + "px" });
+    Object.assign(b.style, { left: desplX + x * factorX + "px", top: desplY + y * factorY + "px", width: w * factorX + "px", height: h * factorY + "px" });
   });
 }
 // Recalcula cuando la imagen cambia de tamaño (ventana, pantalla completa) o termina de cargar
