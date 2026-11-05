@@ -1,0 +1,76 @@
+/* ============================================
+   PANTALLA DE INICIO (SPLASH)
+   ============================================ */
+#pantallaInicio {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;                 /* por encima de todo */
+
+  /* --- FONDO QUE NO SE RECORTA (ni en Chrome ni en pantalla completa) --- */
+  background-image: url("assets/fondo_inicio.png");   /* ← si tu archivo se llama fondo_principal.png, cambia aquí */
+  background-size: cover;            /* contain = nunca recorta, muestra la imagen entera */
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-color: #04121f;           /* color de las franjas si la imagen no llena */
+
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .5s ease, visibility .5s ease;
+  overflow: hidden;
+}
+
+/* Clase que se añade al pulsar PLAY (o al volver desde el botón Salir) */
+#pantallaInicio.splashOculto {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---------- Botón PLAY: abajo, grande y parpadeando ---------- */
+#btnPlaySplash {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(60px, 12vh, 160px);    /* qué tan abajo está (sube/baja este número) */
+  transform: translateX(-50%);
+
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  line-height: 0;
+  -webkit-tap-highlight-color: transparent;
+  animation: parpadeoPlay 1.1s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+#btnPlaySplash img {
+  display: block;
+  width: clamp(180px, 26vw, 360px);    /* tamaño del play (más grande que antes) */
+  height: auto;
+  filter: drop-shadow(0 0 25px rgba(0, 255, 255, .65))
+          drop-shadow(0 0 10px rgba(0, 255, 255, .40));
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* ---------- Parpadeo ---------- */
+@keyframes parpadeoPlay {
+  0%, 100% { opacity: 1;   transform: translateX(-50%) scale(1); }
+  50%      { opacity: .25; transform: translateX(-50%) scale(1.08); }
+}
+
+#btnPlaySplash:hover  { filter: brightness(1.25); }
+#btnPlaySplash:active { transform: translateX(-50%) scale(.95); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 600px) {
+  #btnPlaySplash      { bottom: clamp(40px, 10vh, 120px); }
+  #btnPlaySplash img  { width: clamp(150px, 46vw, 260px); }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #btnPlaySplash      { bottom: 6vh; }
+  #btnPlaySplash img  { width: clamp(100px, 18vh, 170px); }
+}   
