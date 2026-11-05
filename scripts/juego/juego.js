@@ -24,6 +24,7 @@ function cambiarFase(fase) {
 function iniciar(lenguaje) {
   detenerReloj();                        // nunca quedan dos relojes activos
   if (typeof cancelarCelebracion === "function") cancelarCelebracion();
+  if (typeof cancelarDerrota === "function") cancelarDerrota();
   estado.lenguaje = lenguaje; estado.activo = 0; estado.pistas = 0; estado.ultima = null; estado.errorLinea = null;
   cambiarFase(FASE.EN_JUEGO);
   estado.partida = MODULOS.map(m => {
@@ -59,6 +60,8 @@ function terminar(gano) {
   alix(gano ? "¡Lo lograste! Desactivaste los tres módulos." : "Esta vez no alcanzó el tiempo. Inténtalo de nuevo.", gano ? "alegre" : "alerta");
   // Victoria: primero la celebración (celebracion.js) y al final la pantalla ganaste_juego1.png
   if (gano && typeof celebrarVictoria === "function") return celebrarVictoria(() => mostrarResultado("pantallaVictoria"));
+  // Derrota: primero la cinemática (derrota.js) y, ya en negro, la pantalla perdiste_juego1.png
+  if (!gano && typeof derrotaCinematica === "function") return derrotaCinematica(() => mostrarResultado("pantallaDerrota"));
   mostrarResultado(gano ? "pantallaVictoria" : "pantallaDerrota");
 }
 

@@ -448,3 +448,13 @@ button:hover { filter: brightness(1.1); }
   position: relative; z-index: 1; margin: 0; opacity: 0; max-width: 92%;
   font: italic 800 clamp(14px, 2.2vh, 24px)/1.3 var(--fuente); color: #4a2d12;
 }
+
+/* ================= CINEMÁTICA DE DERROTA (scripts/juego/derrota.js) =================
+   Capa por encima de todo el juego: bloquea los clics mientras dura. Los elementos de la interfaz que
+   salen despedidos son los reales (se mueven por debajo de esta capa y luego vuelven a su sitio). */
+#derrotaCine { position: fixed; inset: 0; z-index: 50; pointer-events: all; cursor: default; overflow: hidden; }
+#derrotaCine .lienzo { position: absolute; inset: 0; width: 100%; height: 100%; }
+#derrotaFondo { z-index: 1; }
+#derrotaBomba { position: absolute; z-index: 2; opacity: 0; pointer-events: none; }
+#derrotaFx { z-index: 3; }
+#derrotaNegro { position: absolute; inset: 0; z-index: 4; opacity: 0; background: #000; }

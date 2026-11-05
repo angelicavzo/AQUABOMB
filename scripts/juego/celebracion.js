@@ -39,43 +39,7 @@
   // Hermite: va de p0 (velocidad v0, en unidades por "duración") a p1 llegando con velocidad 0
   const hermite = (p0, v0, p1, u) => { const u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * p0 + (u3 - 2 * u2 + u) * v0 + (-2 * u3 + 3 * u2) * p1; };
 
-  // ---------- 1) Leer hamburguesa.lottie (es un .zip: manifest + JSON + imágenes) ----------
-  async function bytesLottie() {
-    try {
-      const r = await fetch("assets/hamburguesa.lottie");
-      if (!r.ok) throw new Error(r.status);
-      return await r.arrayBuffer();
-    } catch (e) {
-      // Abierto con doble clic (file://): el navegador no deja leer archivos con fetch → copia incluida
-      if (!window.HAMBURGUESA_LOTTIE_B64) throw e;
-      const bin = atob(window.HAMBURGUESA_LOTTIE_B64), u8 = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-      return u8.buffer;
-    }
-  }
-  async function leerZip(buf) {
-    const dv = new DataView(buf), u8 = new Uint8Array(buf), archivos = {};
-    let fin = buf.byteLength - 22;
-    while (fin >= 0 && dv.getUint32(fin, true) !== 0x06054b50) fin--;          // fin del directorio central
-    if (fin < 0) throw new Error("hamburguesa.lottie no es un zip válido");
-    let p = dv.getUint32(fin + 16, true);
-    const total = dv.getUint16(fin + 10, true);
-    for (let k = 0; k < total; k++) {
-      const metodo = dv.getUint16(p + 10, true), tam = dv.getUint32(p + 20, true);
-      const nLen = dv.getUint16(p + 28, true), eLen = dv.getUint16(p + 30, true), cLen = dv.getUint16(p + 32, true);
-      const local = dv.getUint32(p + 42, true);
-      const nombre = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nLen));
-      const inicio = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
-      archivos[nombre] = { metodo, datos: u8.subarray(inicio, inicio + tam) };
-      p += 46 + nLen + eLen + cLen;
-    }
-    return async nombre => {
-      const a = archivos[nombre.replace(/^\/+/, "")];
-      if (!a) throw new Error("falta " + nombre + " en hamburguesa.lottie");
-      if (a.metodo === 0) return new Blob([a.datos]);
-      return new Response(new Blob([a.datos]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
-    };
-  }
+  // ---------- 1) Leer hamburguesa.lottie (lottie_zip.js; copia en base64 para file://) ----------
   // Rectángulo visible (sin el margen transparente) de un fotograma, en coordenadas del lienzo Lottie
   function limitesVisibles(img, dx, dy) {
     const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
@@ -88,9 +52,7 @@
     return { x0: x0 + dx, y0: y0 + dy, x1: x1 + dx, y1: y1 + dy, w: x1 - x0 + 1, h: y1 - y0 + 1, cx: dx + (x0 + x1 + 1) / 2, cy: dy + (y0 + y1 + 1) / 2 };
   }
   async function cargarHamburguesa() {
-    const leer = await leerZip(await bytesLottie());
-    const manifest = JSON.parse(await (await leer("manifest.json")).text());
-    const anim = JSON.parse(await (await leer(`animations/${manifest.animations[0].id}.json`)).text());
+    const { anim, leer } = await LottieZip.cargar("assets/hamburguesa.lottie", window.HAMBURGUESA_LOTTIE_B64);
     const recursos = Object.fromEntries(anim.assets.map(a => [a.id, a]));
     // Capas de imagen ordenadas por el fotograma en que aparecen (ip). Se respeta su posición/escala.
     const capas = anim.layers.filter(l => l.ty === 2).sort((a, b) => a.ip - b.ip);
