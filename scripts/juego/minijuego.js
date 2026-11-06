@@ -4,7 +4,8 @@ const EXT_IMAGENES = "jpg";                 // si usas PNG con transparencia, ca
 const CARPETA_IMG = "assets/juego/";        // carpeta de las imágenes
 const IMAGENES = ["bob", "plankton", "karen", "robot"];
 // Otras imágenes con nombre de archivo propio dentro de CARPETA_IMG
-const IMAGENES_PNG = { perdiste: "cofre_de_cacahuetes.png",          // pantalla al perder el minijuego
+const IMAGENES_PNG = { perdiste: "cofre_de_cacahuetes_perdio.png",   // pantalla al perder el minijuego
+  gano_cofre: "cofre_de_cacahuates_gano.png",                          // pantalla al ganar el nivel 1 (cofre de cacahuates)
   crustaceo: "fondo_crustaceo_cascarudo.jpeg" };                       // fondo del juego y de la pantalla final
 // Animación de Bob Esponja (PNG sin fondo en nueva_imagen/): 4 cuadros por estado
 const CARPETA_BOB = CARPETA_IMG + "nueva_imagen/";
@@ -215,7 +216,7 @@ function revisarNivel() {
 
   J.puntos += 1000;
   const sig = () => { J.vidas = MJ.VIDAS; cargarNivel(J.nivel + 1); J.msg = null; };   // al pasar de nivel se recuperan las vidas
-  if (J.nivel === 0) { J.arma = "cacahuate"; J.msg = { titulo: "¡Abriste el cofre de cacahuates!", lineas: ["Ahora tus 3 disparos son cacahuates.", "Clic o Enter para el nivel 2."], img: "cofre", accion: sig }; }
+  if (J.nivel === 0) { J.arma = "cacahuate"; J.msg = { titulo: "¡Abriste el cofre de cacahuates!", lineas: ["Ahora tus 3 disparos son cacahuates.", "Clic o Enter para el nivel 2."], pantalla: "gano_cofre", pie: "Clic o Enter para el nivel 2.", accion: sig }; }
   else if (J.nivel < NIVELES.length - 1) J.msg = { titulo: "¡Nivel completado!", lineas: ["Clic o Enter para el siguiente nivel."], accion: sig };
   else {
     detenerSonido("cancion_juego"); sonar("gana_juego");
@@ -235,13 +236,6 @@ function dibujar() {
     c.beginPath(); c.moveTo(x - 13, J.pisos[0]); c.lineTo(x - 13, J.pisos[J.L]); c.moveTo(x + 13, J.pisos[0]); c.lineTo(x + 13, J.pisos[J.L]);
     for (let y = J.pisos[0] + 12; y < J.pisos[J.L]; y += 16) { c.moveTo(x - 13, y); c.lineTo(x + 13, y); } c.stroke();
   });
-  // grupos de ingredientes (de 2 en 2); el grupo de kétchup + mostaza lleva la etiqueta SALSAS
-  FILAS.forEach((fila, r) => [0, 2].forEach(k => {
-    const a = COLS_X[k], b = COLS_X[k + 1], salsas = [fila[k], fila[k + 1]].every(i => i === "ketchup" || i === "mostaza");
-    c.setLineDash([5, 4]); c.strokeStyle = salsas ? "#f7c948" : "rgba(255,255,255,.3)"; c.lineWidth = 2;
-    redondo(c, a - MJ.PIEZA_W / 2 - 6, J.pisos[r] - MJ.PIEZA_H - 8, b - a + MJ.PIEZA_W + 12, MJ.PIEZA_H + 12, 10); c.stroke(); c.setLineDash([]);
-    if (salsas) { c.fillStyle = "#f7c948"; c.font = "bold 12px Arial"; c.textAlign = "center"; c.fillText("SALSAS", (a + b) / 2, J.pisos[r] - MJ.PIEZA_H - 14); }
-  }));
   // zona de ensamblaje: la hamburguesa se va armando aquí
   c.fillStyle = "rgba(10,20,45,.78)"; redondo(c, MJ.PANEL_X, 245, MJ.PANEL_W, 325, 14); c.fill();
   c.strokeStyle = "#f7c948"; c.lineWidth = 4; c.stroke();
@@ -305,7 +299,11 @@ function dibujarMensaje(c) {
   const m = J.msg; if (m.final && IMG.crustaceo) cubrir(c, IMG.crustaceo, 0, 0, MJ.W, MJ.H);
   c.fillStyle = "rgba(0,0,0,.78)"; c.fillRect(0, 0, MJ.W, MJ.H);
   c.fillStyle = "#1b2a41"; c.strokeStyle = "#f7c948"; c.lineWidth = 6; redondo(c, 100, 70, 760, 460, 24); c.fill(); c.stroke();
-  if (m.pantalla && IMG[m.pantalla]) { contener(c, IMG[m.pantalla], 115, 85, 730, 430); return; }   // la imagen ya trae el texto
+  if (m.pantalla && IMG[m.pantalla]) {      // la imagen ya trae el texto
+    contener(c, IMG[m.pantalla], 115, 85, 730, m.pie ? 395 : 430);
+    if (m.pie) { c.fillStyle = "#54d6a2"; c.font = "20px Arial"; c.textAlign = "center"; c.fillText(m.pie, 480, 510); }
+    return;
+  }
   c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "34px 'Lilita One', 'Arial Black', sans-serif"; c.fillText(m.titulo, 480, 125);
   c.font = "20px Arial"; m.lineas.forEach((l, i) => c.fillText(l, 480, 190 + i * 30));
   if (m.img) { if (IMG[m.img]) contener(c, IMG[m.img], 300, 240, 360, 270); else { c.font = "90px Arial"; c.fillText("🧰", 480, 360); } }
