@@ -2,9 +2,14 @@
 // ---------- CONFIGURACIÓN (todo lo que puedes tocar está aquí arriba) ----------
 const EXT_IMAGENES = "jpg";                 // si usas PNG con transparencia, cambia a "png"
 const CARPETA_IMG = "assets/juego/";        // carpeta de las imágenes
-const IMAGENES = ["fondo", "bob", "plankton", "karen", "robot", "corazon", "crustaceo"];
-// Otras imágenes PNG con nombre propio dentro de CARPETA_IMG
-const IMAGENES_PNG = { perdiste: "cofre_de_cacahuetes.png" };   // pantalla al perder el minijuego
+const IMAGENES = ["bob", "plankton", "karen", "robot", "corazon"];
+// Otras imágenes con nombre de archivo propio dentro de CARPETA_IMG
+const IMAGENES_PNG = { perdiste: "cofre_de_cacahuetes.png",          // pantalla al perder el minijuego
+  crustaceo: "fondo_crustaceo_cascarudo.jpeg" };                       // fondo del juego y de la pantalla final
+// Animación de Bob Esponja (PNG sin fondo en nueva_imagen/): 4 cuadros por estado
+const CARPETA_BOB = CARPETA_IMG + "nueva_imagen/";
+const ANIM_BOB = { quieto: "bod_esponja_quieto_", saltando: "bod_esponja_saltando_" };
+const CUADROS_BOB = 4, VEL_ANIM_BOB = 6;   // cambia de cuadro cada 6 fotogramas (unas 10 veces por segundo)
 // Ingredientes con imagen PNG propia (fondo transparente) dentro de CARPETA_IMG
 const IMAGENES_ING = { pan_sup: "pan_de_algas_1.png", pan_inf: "pan_de_algas_2.png", carne: "carne.png", lechuga: "lechuga.png",
   queso: "queso.png", cebolla: "cebolla.png", tomate: "tomate.png", pepinillos: "pepinillos.png",
@@ -45,6 +50,8 @@ const NIVELES = [
 const IMG = {};
 IMAGENES.forEach(n => { const i = new Image(); i.onload = () => { IMG[n] = i; }; i.src = CARPETA_IMG + n + "." + EXT_IMAGENES; });
 Object.entries(IMAGENES_PNG).forEach(([n, archivo]) => { const i = new Image(); i.onload = () => { IMG[n] = i; }; i.src = CARPETA_IMG + archivo; });
+Object.values(ANIM_BOB).forEach(pre => { for (let k = 1; k <= CUADROS_BOB; k++) {
+  const n = pre + k, i = new Image(); i.onload = () => { IMG[n] = i; }; i.src = CARPETA_BOB + n + ".png"; } });
 const IMG_ING = {};                          // ingrediente -> { img, x, y, w, h } (recorte sin el borde transparente)
 Object.entries(IMAGENES_ING).forEach(([ing, archivo]) => {
   const i = new Image();
@@ -76,7 +83,8 @@ function redondo(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect
 
 // ---------- ESTADO ----------
 const J = { activo: false, nivel: 0, puntos: 0, vidas: 3, arma: "burbuja", disparos: 3, P: null, enemigos: [], balas: [], cols: [],
-  L: 0, pisos: [], msg: null, teclas: {}, inv: 0, ctx: null, ult: 0, acu: 0, velo: null };
+  L: 0, pisos: [], msg: null, teclas: {}, inv: 0, ctx: null, ult: 0, acu: 0, velo: null,
+  animFrame: 0, animTimer: 0 };   // cuadro actual de la animación de Bob
 const TECLAS_JUEGO = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "KeyW", "KeyA", "KeyS", "KeyD", "KeyZ", "KeyX", "Enter"];
 const minijuegoActivo = () => J.activo;
 
@@ -108,6 +116,7 @@ function nuevoJuego() {
 function actualizar() {
   if (J.msg) return;
   if (J.inv > 0) J.inv--;
+  if (++J.animTimer >= VEL_ANIM_BOB) { J.animTimer = 0; J.animFrame = (J.animFrame + 1) % CUADROS_BOB; }
   moverJugador(); moverPiezas(); moverEnemigos(); moverBalas(); colisiones(); revisarNivel();
 }
 function moverPiezas() {                      // el ingrediente cae, recorre la banda y se coloca en la hamburguesa
@@ -205,7 +214,7 @@ function revisarNivel() {
   if (J.puestas < RECETA.length) return;
 
   J.puntos += 1000;
-  const sig = () => { cargarNivel(J.nivel + 1); J.msg = null; };
+  const sig = () => { J.vidas = MJ.VIDAS; cargarNivel(J.nivel + 1); J.msg = null; };   // al pasar de nivel se recuperan las vidas
   if (J.nivel === 0) { J.arma = "cacahuate"; J.msg = { titulo: "¡Abriste el cofre de cacahuates!", lineas: ["Ahora tus 3 disparos son cacahuates.", "Clic o Enter para el nivel 2."], img: "cofre", accion: sig }; }
   else if (J.nivel < NIVELES.length - 1) J.msg = { titulo: "¡Nivel completado!", lineas: ["Clic o Enter para el siguiente nivel."], accion: sig };
   else {
@@ -217,7 +226,7 @@ function revisarNivel() {
 // ---------- DIBUJAR ----------
 function dibujar() {
   const c = J.ctx, N = NIVELES[J.nivel], px = MJ.PANEL_X + MJ.PANEL_W / 2;
-  if (IMG.fondo) cubrir(c, IMG.fondo, 0, 0, MJ.W, MJ.H);
+  if (IMG.crustaceo) cubrir(c, IMG.crustaceo, 0, 0, MJ.W, MJ.H);
   else { const g = c.createLinearGradient(0, 0, 0, MJ.H); g.addColorStop(0, "#3b1e63"); g.addColorStop(1, "#1a0f33"); c.fillStyle = g; c.fillRect(0, 0, MJ.W, MJ.H); }
   for (let i = 0; i <= J.L; i++) { c.fillStyle = "#2a5d9f"; c.fillRect(20, J.pisos[i], 710, 14); c.fillStyle = "#9a6a2e"; c.fillRect(20, J.pisos[i], 710, 4); }
   c.fillStyle = "#4b5563"; c.fillRect(20, MJ.BANDA + 2, 710, 8);                       // banda que lleva el ingrediente a la hamburguesa
@@ -252,7 +261,8 @@ function dibujar() {
   });
   J.enemigos.forEach(e => { if (e.vivo) dibujarPj(c, e.tipo, e.x, e.y, e.dir); });
   if (J.P.h > 0) { c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(J.P.x, J.P.y, 18, 5, 0, 0, 7); c.fill(); }   // sombra al saltar
-  if (!(J.inv > 0 && Math.floor(J.inv / 6) % 2)) dibujarPj(c, "bob", J.P.x, J.P.y - J.P.h, J.P.dir);
+  const anim = (J.P.h > 0 || J.P.vh !== 0) ? ANIM_BOB.saltando : ANIM_BOB.quieto;   // en el aire o en el piso
+  if (!(J.inv > 0 && Math.floor(J.inv / 6) % 2)) dibujarPj(c, "bob", J.P.x, J.P.y - J.P.h, J.P.dir, anim + (J.animFrame + 1));
   c.fillStyle = "#fff"; c.strokeStyle = "#000"; c.lineWidth = 4; c.font = "28px 'Lilita One', 'Arial Black', sans-serif";
   const t = (s, x, al) => { c.textAlign = al; c.strokeText(s, x, 38); c.fillText(s, x, 38); };
   t("PUNTOS: " + J.puntos, 30, "left"); t("NIVEL: " + (J.nivel + 1), 560, "center"); t("VIDAS: " + J.vidas, 720, "center");
