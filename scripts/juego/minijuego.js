@@ -2,7 +2,7 @@
 // ---------- CONFIGURACIÓN (todo lo que puedes tocar está aquí arriba) ----------
 const EXT_IMAGENES = "jpg";                 // si usas PNG con transparencia, cambia a "png"
 const CARPETA_IMG = "assets/juego/";        // carpeta de las imágenes
-const IMAGENES = ["bob", "plankton", "karen", "robot", "corazon"];
+const IMAGENES = ["bob", "plankton", "karen", "robot"];
 // Otras imágenes con nombre de archivo propio dentro de CARPETA_IMG
 const IMAGENES_PNG = { perdiste: "cofre_de_cacahuetes.png",          // pantalla al perder el minijuego
   crustaceo: "fondo_crustaceo_cascarudo.jpeg" };                       // fondo del juego y de la pantalla final
@@ -13,7 +13,7 @@ const CUADROS_BOB = 4, VEL_ANIM_BOB = 6;   // cambia de cuadro cada 6 fotogramas
 // Ingredientes con imagen PNG propia (fondo transparente) dentro de CARPETA_IMG
 const IMAGENES_ING = { pan_sup: "pan_de_algas_1.png", pan_inf: "pan_de_algas_2.png", carne: "carne.png", lechuga: "lechuga.png",
   queso: "queso.png", cebolla: "cebolla.png", tomate: "tomate.png", pepinillos: "pepinillos.png",
-  ketchup: "salsa_roja.png", mostaza: "salsa_amarilla.png", espatula: "espatula.png" };
+  ketchup: "salsa_roja.png", mostaza: "salsa_amarilla.png", espatula: "espatula.png", tocineta: "tocineta.png" };
 // Tamaño de los ingredientes con imagen, relativo a su recuadro (ancho × alto máximos). Súbelo para verlos más grandes.
 const ESCALA_ING = { ancho: 1.25, alto: 2.8 };
 // Tamaño de los ingredientes ya colocados en "TU HAMBURGUESA": caben en su renglón para no tapar los demás.
@@ -24,22 +24,22 @@ const ESCALA_PUESTA = { ancho: 1, alto: 1.3 };
 const TAMANO = { bob: { w: 46, h: 58 }, plankton: { w: 38, h: 46 }, karen: { w: 46, h: 50 }, robot: { w: 46, h: 54 } };
 const COLOR_PJ = { bob: "#f7e03c", plankton: "#2e9e4f", karen: "#4a90c2", robot: "#8a949e" };   // color si no hay imagen
 const ING_COLOR = { pan: "#e9a23b", carne: "#7a2e1d", lechuga: "#4caf50", queso: "#ffd23f", cebolla: "#e8d5f0", tomate: "#e53935",
-  ketchup: "#c62828", mostaza: "#e6b800", pepinillos: "#6a9a2a", corazon: "#ff4d8d", espatula: "#9aa5b1" };
+  ketchup: "#c62828", mostaza: "#e6b800", pepinillos: "#6a9a2a", tocineta: "#c0533a", espatula: "#9aa5b1" };
 const ING_NOMBRE = { pan_inf: "Pan de algas (pan inferior)", carne: "Carne de res", lechuga: "Lechuga de mar", queso: "Queso de mar",
   cebolla: "Cebolla de mar", tomate: "Tomate de mar", ketchup: "Kétchup de mar", mostaza: "Mostaza de mar",
-  pepinillos: "Pepinillos encurtidos de mar", pan_sup: "Pan de algas (pan superior)", corazon: "Corazón de amor", espatula: "Espátula para voltear" };
+  pepinillos: "Pepinillos encurtidos de mar", pan_sup: "Pan de algas (pan superior)", tocineta: "Tocineta crujiente", espatula: "Espátula para voltear" };
 const MJ = { W: 960, H: 600, PIEZA_W: 96, PIEZA_H: 22, PISOS: [150, 290, 430], BANDA: 500, LIMITE_X: 715,
   ESCALERAS: [60, 390, 700], PANEL_X: 745, PANEL_W: 200, VEL_JUGADOR: 3, DISPAROS: 3, VIDAS: 3, SALTO: 7.5, GRAVEDAD: 0.55 };   // SALTO = fuerza del salto
 
 // UNA sola Cangreburguer por nivel. FILAS = ingredientes de cada piso (el primero es el piso de arriba).
 // Las salsas (kétchup y mostaza) van juntas en el mismo piso, una al lado de la otra.
-const FILAS = [["pepinillos", "pan_sup", "corazon", "espatula"], ["cebolla", "tomate", "ketchup", "mostaza"], ["pan_inf", "carne", "lechuga", "queso"]];
+const FILAS = [["pepinillos", "pan_sup", "tocineta", "espatula"], ["cebolla", "tomate", "ketchup", "mostaza"], ["pan_inf", "carne", "lechuga", "queso"]];
 const COLS_X = [165, 295, 495, 625];   // posición horizontal de los 4 ingredientes de cada piso
 // RECETA = orden en que se arma la hamburguesa en la zona de ensamblaje (de ABAJO hacia ARRIBA)
-const RECETA = ["pan_inf", "carne", "lechuga", "queso", "cebolla", "tomate", "ketchup", "mostaza", "pepinillos", "pan_sup", "corazon", "espatula"];
+const RECETA = ["pan_inf", "carne", "tocineta", "lechuga", "queso", "cebolla", "tomate", "ketchup", "mostaza", "pepinillos", "pan_sup", "espatula"];
 
 const ING_CORTO = { pan_inf: "Pan inf.", carne: "Carne", lechuga: "Lechuga", queso: "Queso", cebolla: "Cebolla", tomate: "Tomate",
-  ketchup: "Kétchup", mostaza: "Mostaza", pepinillos: "Pepinillos", pan_sup: "Pan sup.", corazon: "Corazón", espatula: "Espátula" };
+  ketchup: "Kétchup", mostaza: "Mostaza", pepinillos: "Pepinillos", pan_sup: "Pan sup.", tocineta: "Tocineta", espatula: "Espátula" };
 const NIVELES = [
   { enemigos: ["plankton", "karen"], velEnemigo: 1.3 },
   { enemigos: ["plankton", "karen", "robot"], velEnemigo: 1.6 },
