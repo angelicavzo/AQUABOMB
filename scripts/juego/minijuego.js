@@ -34,38 +34,9 @@ const NIVELES = [
 
 // ---------- CARGA DE IMÁGENES INTELIGENTE (PNG -> JPG -> JPEG) ----------
 const IMG = {};
-IMAGENES.forEach(n => { 
-  const i = new Image(); 
-  i.onload = () => { IMG[n] = i; }; 
-  
-  i.onerror = () => {
-    const j = new Image();
-    j.onload = () => { IMG[n] = j; };
-    
-    j.onerror = () => {
-      const k = new Image();
-      k.onload = () => { IMG[n] = k; };
-      
-      k.onerror = () => {
-        console.error(`❌ ERROR: No se encontró la imagen "${n}" ni en .png, .jpg o .jpeg dentro de "${CARPETA_IMG}"`);
-      };
-      k.src = CARPETA_IMG + n + ".jpeg";
-    };
-    j.src = CARPETA_IMG + n + ".jpg";
-  };
-  
-  i.src = CARPETA_IMG + n + ".png"; 
-});
-
-const imgDe = ing => {
-  if (ing === "pan_inf") return "pan_de_algas_1";
-  if (ing === "pan_sup") return "pan_de_algas_2";
-  if (ing === "ketchup") return "salsa_roja";        
-  if (ing === "mostaza") return "salsa_amarilla";    
-  return ing;
-};
-
-function cubrir(c, img, x, y, w, h) {
+IMAGENES.forEach(n => { const i = new Image(); i.onload = () => { IMG[n] = i; }; i.src = CARPETA_IMG + n + "." + EXT_IMAGENES; });
+const imgDe = ing => ing.startsWith("pan") ? "pan" : ing;
+function cubrir(c, img, x, y, w, h) {       // ajusta cualquier imagen al recuadro sin deformarla
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
   c.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
 }
@@ -270,12 +241,7 @@ function dibujar() {
     const h = hueco(i); c.setLineDash([4, 3]); c.strokeStyle = "rgba(255,255,255,.4)"; c.lineWidth = 1.5; redondo(c, h.x - 80, h.y - 19, 160, 19, 6); c.stroke(); c.setLineDash([]);
     c.fillStyle = "rgba(255,255,255,.6)"; c.font = "11px Arial"; c.textAlign = "center"; c.fillText((i + 1) + ". " + ING_CORTO[ing], h.x, h.y - 5);
   });
-  
-  J.piezas.forEach(p => { 
-    const puesta = p.estado === "puesta"; 
-    dibujarPieza(c, p.ing, p.x, p.y, puesta ? 160 : MJ.PIEZA_W, puesta ? 19 : MJ.PIEZA_H, N); 
-  });
-  
+  J.piezas.forEach(p => { const puesta = p.estado === "puesta"; dibujarPieza(c, p.ing, p.x, p.y, puesta ? 160 : MJ.PIEZA_W, puesta ? 19 : MJ.PIEZA_H, N); });
   J.balas.forEach(b => {
     c.beginPath();
     if (J.arma === "burbuja") { c.fillStyle = "rgba(150,220,255,.55)"; c.strokeStyle = "#fff"; c.lineWidth = 2; c.arc(b.x, b.y, 9, 0, 7); c.fill(); c.stroke(); }
@@ -308,13 +274,9 @@ function dibujar() {
 
 function dibujarPieza(c, ing, x, y, w, h, N) {
   const panes = ing.startsWith("pan"), img = IMG[imgDe(ing)];
-  if (img) { 
-    if (panes && N && N.panHue) c.filter = N.panHue; 
-    cubrir(c, img, x - w / 2, y - h, w, h);
-    c.filter = "none"; 
-  } else {
-    c.fillStyle = panes && N && N.panColor ? N.panColor : ING_COLOR[imgDe(ing)] || ING_COLOR["pan"]; 
-    redondo(c, x - w / 2, y - h, w, h, 9); c.fill();
+  if (img) { if (panes && N && N.panHue) c.filter = N.panHue; redondo(c, x - w / 2, y - h, w, h, 8); c.save(); c.clip(); cubrir(c, img, x - w / 2, y - h, w, h); c.restore(); c.filter = "none"; }
+  else {
+    c.fillStyle = panes && N && N.panColor ? N.panColor : ING_COLOR[imgDe(ing)]; redondo(c, x - w / 2, y - h, w, h, 9); c.fill();
     c.strokeStyle = "#3b2a14"; c.lineWidth = 2; c.stroke();
     c.fillStyle = "#1b1b1b"; c.font = "11px Arial"; c.textAlign = "center"; c.fillText(ING_CORTO[ing] || ing, x, y - 7);
   }
@@ -357,7 +319,7 @@ function dibujarMensaje(c) {
   if (m.final) {
     const orden = RECETA.flat();
     orden.forEach((ing, i) => {
-      const y = 500 - i * 26; dibujarPieza(c, ing, 300, y, 190, 24, NIVELES[2]);
+      const y = 500 - i * 26; dibujarPieza(c, ing, 300, y, 190, 24, NIVELES[2], ESCALA_PUESTA);
       c.fillStyle = "#fff"; c.font = "16px Arial"; c.textAlign = "left"; c.fillText((i + 1) + ". " + ING_NOMBRE[ing], 440, y - 6);
     });
     c.textAlign = "center";
