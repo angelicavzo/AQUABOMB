@@ -6,6 +6,8 @@ const IMAGENES = ["fondo", "bob", "plankton", "karen", "robot", "ketchup", "most
 // Ingredientes con imagen PNG propia (fondo transparente) dentro de CARPETA_IMG
 const IMAGENES_ING = { pan_sup: "pan_de_algas_1.png", pan_inf: "pan_de_algas_2.png", carne: "carne.png", lechuga: "lechuga.png",
   queso: "queso.png", cebolla: "cebolla.png", tomate: "tomate.png", pepinillos: "pepinillos.png" };
+// Tamaño de los ingredientes con imagen, relativo a su recuadro (ancho × alto máximos). Súbelo para verlos más grandes.
+const ESCALA_ING = { ancho: 1.25, alto: 2.8 };
 //sonido
 
 // Tamaño (px) de cada personaje dentro del juego. Si se ve estirado, cambia w y h.
@@ -251,7 +253,8 @@ function dibujar() {
 function dibujarPieza(c, ing, x, y, w, h, N) {
   const panes = ing.startsWith("pan"), img = IMG[imgDe(ing)], png = IMG_ING[ing];
   if (png) {                                 // PNG del ingrediente: completo, sin deformar, apoyado sobre el piso
-    const altoMax = h * 2, r = Math.min(w / png.w, altoMax / png.h), dw = png.w * r, dh = png.h * r;
+    const anchoMax = w * ESCALA_ING.ancho, altoMax = h * ESCALA_ING.alto;
+    const r = Math.min(anchoMax / png.w, altoMax / png.h), dw = png.w * r, dh = png.h * r;
     if (panes && N && N.panHue) c.filter = N.panHue;
     c.drawImage(png.img, png.x, png.y, png.w, png.h, x - dw / 2, y - dh, dw, dh);
     c.filter = "none";
