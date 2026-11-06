@@ -286,10 +286,13 @@ function dibujarPieza(c, ing, x, y, w, h, N, esc = ESCALA_ING) {
 
   }
 }
-function dibujarPj(c, tipo, x, y, dir) {
-  const t = TAMANO[tipo], img = IMG[tipo];
+function dibujarPj(c, tipo, x, y, dir, cuadro) {   // cuadro = nombre de la imagen de animación (opcional)
+  const t = TAMANO[tipo], anim = cuadro && IMG[cuadro], img = IMG[tipo];
   c.save(); c.translate(x, y); if (dir < 0) c.scale(-1, 1);
-  if (img) cubrir(c, img, -t.w / 2, -t.h, t.w, t.h);
+  if (anim) {                                // sprite PNG sin fondo: completo, sin recortar, con los pies en el piso
+    const r = Math.min(t.w * 1.3 / anim.width, t.h * 1.3 / anim.height), dw = anim.width * r, dh = anim.height * r;
+    c.drawImage(anim, -dw / 2, -dh, dw, dh);
+  } else if (img) cubrir(c, img, -t.w / 2, -t.h, t.w, t.h);
   else {
     c.fillStyle = COLOR_PJ[tipo]; redondo(c, -t.w / 2, -t.h, t.w, t.h, 8); c.fill(); c.strokeStyle = "#222"; c.lineWidth = 2; c.stroke();
     if (tipo === "bob") { c.fillStyle = "#8b5a2b"; c.fillRect(-t.w / 2 + 1, -t.h * .3, t.w - 2, t.h * .3 - 1); }
