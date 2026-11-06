@@ -2,10 +2,13 @@
 // ---------- CONFIGURACIÓN (todo lo que puedes tocar está aquí arriba) ----------
 const EXT_IMAGENES = "jpg";                 // si usas PNG con transparencia, cambia a "png"
 const CARPETA_IMG = "assets/juego/";        // carpeta de las imágenes
-const IMAGENES = ["fondo", "bob", "plankton", "karen", "robot", "ketchup", "mostaza", "corazon", "espatula", "cofre", "crustaceo"];
+const IMAGENES = ["fondo", "bob", "plankton", "karen", "robot", "corazon", "crustaceo"];
+// Otras imágenes PNG con nombre propio dentro de CARPETA_IMG
+const IMAGENES_PNG = { perdiste: "cofre_de_cacahuetes.png" };   // pantalla al perder el minijuego
 // Ingredientes con imagen PNG propia (fondo transparente) dentro de CARPETA_IMG
 const IMAGENES_ING = { pan_sup: "pan_de_algas_1.png", pan_inf: "pan_de_algas_2.png", carne: "carne.png", lechuga: "lechuga.png",
-  queso: "queso.png", cebolla: "cebolla.png", tomate: "tomate.png", pepinillos: "pepinillos.png" };
+  queso: "queso.png", cebolla: "cebolla.png", tomate: "tomate.png", pepinillos: "pepinillos.png",
+  ketchup: "salsa_roja.png", mostaza: "salsa_amarilla.png", espatula: "espatula.png" };
 // Tamaño de los ingredientes con imagen, relativo a su recuadro (ancho × alto máximos). Súbelo para verlos más grandes.
 const ESCALA_ING = { ancho: 1.25, alto: 2.8 };
 // Tamaño de los ingredientes ya colocados en "TU HAMBURGUESA": caben en su renglón para no tapar los demás.
@@ -41,6 +44,7 @@ const NIVELES = [
 // ---------- IMÁGENES (si falta una, se dibuja una figura de color) ----------
 const IMG = {};
 IMAGENES.forEach(n => { const i = new Image(); i.onload = () => { IMG[n] = i; }; i.src = CARPETA_IMG + n + "." + EXT_IMAGENES; });
+Object.entries(IMAGENES_PNG).forEach(([n, archivo]) => { const i = new Image(); i.onload = () => { IMG[n] = i; }; i.src = CARPETA_IMG + archivo; });
 const IMG_ING = {};                          // ingrediente -> { img, x, y, w, h } (recorte sin el borde transparente)
 Object.entries(IMAGENES_ING).forEach(([ing, archivo]) => {
   const i = new Image();
@@ -63,6 +67,10 @@ const imgDe = ing => ing.startsWith("pan") ? "pan" : ing;
 function cubrir(c, img, x, y, w, h) {       // ajusta cualquier imagen al recuadro sin deformarla
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
   c.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+}
+function contener(c, img, x, y, w, h) {    // la imagen completa dentro del recuadro, centrada y sin deformar
+  const r = Math.min(w / img.width, h / img.height), dw = img.width * r, dh = img.height * r;
+  c.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
 }
 function redondo(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
 
@@ -189,7 +197,7 @@ function colisiones() {
     J.vidas--;
     if (J.vidas <= 0) {
       detenerSonido("cancion_juego"); sonar("derrota_juego");
-      J.msg = { titulo: "¡Perdiste las 3 vidas!", lineas: ["Haz clic o presiona Enter para intentarlo de nuevo."], accion: nuevoJuego };
+      J.msg = { titulo: "¡Perdiste las 3 vidas!", lineas: ["Haz clic o presiona Enter para intentarlo de nuevo."], pantalla: "perdiste", accion: nuevoJuego };
     } else reiniciarPosiciones(150);
   }
 }
@@ -284,9 +292,10 @@ function dibujarMensaje(c) {
   const m = J.msg; if (m.final && IMG.crustaceo) cubrir(c, IMG.crustaceo, 0, 0, MJ.W, MJ.H);
   c.fillStyle = "rgba(0,0,0,.78)"; c.fillRect(0, 0, MJ.W, MJ.H);
   c.fillStyle = "#1b2a41"; c.strokeStyle = "#f7c948"; c.lineWidth = 6; redondo(c, 100, 70, 760, 460, 24); c.fill(); c.stroke();
+  if (m.pantalla && IMG[m.pantalla]) { contener(c, IMG[m.pantalla], 115, 85, 730, 430); return; }   // la imagen ya trae el texto
   c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "34px 'Lilita One', 'Arial Black', sans-serif"; c.fillText(m.titulo, 480, 125);
   c.font = "20px Arial"; m.lineas.forEach((l, i) => c.fillText(l, 480, 190 + i * 30));
-  if (m.img) { if (IMG[m.img]) cubrir(c, IMG[m.img], 400, 260, 160, 160); else { c.font = "90px Arial"; c.fillText("🧰", 480, 360); } }
+  if (m.img) { if (IMG[m.img]) contener(c, IMG[m.img], 300, 240, 360, 270); else { c.font = "90px Arial"; c.fillText("🧰", 480, 360); } }
   if (m.final) {
     const orden = RECETA.flat();                          // de abajo hacia arriba
     orden.forEach((ing, i) => {
