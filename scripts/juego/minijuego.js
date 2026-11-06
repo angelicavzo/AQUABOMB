@@ -2,8 +2,10 @@
 // ---------- CONFIGURACIÓN (todo lo que puedes tocar está aquí arriba) ----------
 const EXT_IMAGENES = "jpg";                 // si usas PNG con transparencia, cambia a "png"
 const CARPETA_IMG = "assets/juego/";        // carpeta de las imágenes
-const IMAGENES = ["fondo", "bob", "plankton", "karen", "robot", "pan", "carne", "lechuga", "queso", "cebolla",
-  "tomate", "ketchup", "mostaza", "pepinillos", "corazon", "espatula", "cofre", "crustaceo"];
+const IMAGENES = ["fondo", "bob", "plankton", "karen", "robot", "ketchup", "mostaza", "corazon", "espatula", "cofre", "crustaceo"];
+// Ingredientes con imagen PNG propia (fondo transparente) dentro de CARPETA_IMG
+const IMAGENES_ING = { pan_sup: "pan_de_algas_1.png", pan_inf: "pan_de_algas_2.png", carne: "carne.png", lechuga: "lechuga.png",
+  queso: "queso.png", cebolla: "cebolla.png", tomate: "tomate.png", pepinillos: "pepinillos.png" };
 //sonido
 
 // Tamaño (px) de cada personaje dentro del juego. Si se ve estirado, cambia w y h.
@@ -35,6 +37,24 @@ const NIVELES = [
 // ---------- IMÁGENES (si falta una, se dibuja una figura de color) ----------
 const IMG = {};
 IMAGENES.forEach(n => { const i = new Image(); i.onload = () => { IMG[n] = i; }; i.src = CARPETA_IMG + n + "." + EXT_IMAGENES; });
+const IMG_ING = {};                          // ingrediente -> { img, x, y, w, h } (recorte sin el borde transparente)
+Object.entries(IMAGENES_ING).forEach(([ing, archivo]) => {
+  const i = new Image();
+  i.onload = () => { IMG_ING[ing] = { img: i, ...recorteVisible(i) }; };
+  i.src = CARPETA_IMG + archivo;
+});
+function recorteVisible(img) {               // caja de los píxeles visibles; si el navegador no deja leerlos, la imagen completa
+  try {
+    const cv = document.createElement("canvas"); cv.width = img.width; cv.height = img.height;
+    const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0);
+    const d = cx.getImageData(0, 0, img.width, img.height).data;
+    let x0 = img.width, y0 = img.height, x1 = -1, y1 = -1;
+    for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++)
+      if (d[(y * img.width + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 >= x0) return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  } catch (e) { /* file:// bloquea getImageData: se usa la imagen completa */ }
+  return { x: 0, y: 0, w: img.width, h: img.height };
+}
 const imgDe = ing => ing.startsWith("pan") ? "pan" : ing;
 function cubrir(c, img, x, y, w, h) {       // ajusta cualquier imagen al recuadro sin deformarla
   const r = Math.max(w / img.width, h / img.height), sw = w / r, sh = h / r;
@@ -229,8 +249,13 @@ function dibujar() {
 }
 
 function dibujarPieza(c, ing, x, y, w, h, N) {
-  const panes = ing.startsWith("pan"), img = IMG[imgDe(ing)];
-  if (img) { if (panes && N && N.panHue) c.filter = N.panHue; redondo(c, x - w / 2, y - h, w, h, 8); c.save(); c.clip(); cubrir(c, img, x - w / 2, y - h, w, h); c.restore(); c.filter = "none"; }
+  const panes = ing.startsWith("pan"), img = IMG[imgDe(ing)], png = IMG_ING[ing];
+  if (png) {                                 // PNG del ingrediente: completo, sin deformar, apoyado sobre el piso
+    const altoMax = h * 2, r = Math.min(w / png.w, altoMax / png.h), dw = png.w * r, dh = png.h * r;
+    if (panes && N && N.panHue) c.filter = N.panHue;
+    c.drawImage(png.img, png.x, png.y, png.w, png.h, x - dw / 2, y - dh, dw, dh);
+    c.filter = "none";
+  } else if (img) { if (panes && N && N.panHue) c.filter = N.panHue; redondo(c, x - w / 2, y - h, w, h, 8); c.save(); c.clip(); cubrir(c, img, x - w / 2, y - h, w, h); c.restore(); c.filter = "none"; }
   else {
     c.fillStyle = panes && N && N.panColor ? N.panColor : ING_COLOR[imgDe(ing)]; redondo(c, x - w / 2, y - h, w, h, 9); c.fill();
     c.strokeStyle = "#3b2a14"; c.lineWidth = 2; c.stroke();
