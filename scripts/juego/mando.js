@@ -4,12 +4,13 @@
   let ultimoEstadoDisparo = false;
 
   // Constantes de ejes y botones
-  const EJE_IZQ_Y = 1;      
-  const EJE_DER_X = 2;      
-  const BTN_RB = 5;         
-  const EJE_RT = 5;         
+  const EJE_IZQ_Y = 1;      // Stick izquierdo (Arriba/Abajo)
+  const EJE_DER_X = 2;      // Stick derecho (Izquierda/Derecha)
+  const BTN_A = 0;          // Botón A (Cruz en PlayStation)
+  const BTN_RB = 5;         // Botón R (Right Bumper)
+  const EJE_RT = 5;         // Gatillo R (Right Trigger)
   
-  const UMBRAL_EJE = 0.30;  
+  const UMBRAL_EJE = 0.40;  
   const UMBRAL_GATILLO = 0.5; 
 
   // --- SISTEMA PARA ESCUCHAR EL TECLADO ---
@@ -46,11 +47,10 @@
     }
 
     // ==========================================
-    // 1. STICK DERECHO + TECLADO (Izquierda / Derecha)
+    // 1. STICK DERECHO + TECLADO (Mover Izquierda / Derecha)
     // ==========================================
     const rx = gp.axes[EJE_DER_X] || 0; 
     
-    // Es verdadero si el teclado lo presiona O el mando lo mueve
     const padLeft = rx < -UMBRAL_EJE;
     const padRight = rx > UMBRAL_EJE;
 
@@ -58,7 +58,7 @@
     J.teclas.ArrowRight = teclado.ArrowRight || padRight;
 
     // ==========================================
-    // 2. STICK IZQUIERDO + TECLADO (Arriba / Abajo)
+    // 2. STICK IZQUIERDO + TECLADO (Subir / Bajar Escaleras)
     // ==========================================
     const ly = gp.axes[EJE_IZQ_Y] || 0;
     const padUp = ly < -UMBRAL_EJE;
@@ -67,8 +67,12 @@
     J.teclas.ArrowUp = teclado.ArrowUp || padUp;
     J.teclas.ArrowDown = teclado.ArrowDown || padDown;
 
-    // Control del salto (solo mando)
-    if (padUp) { 
+    // ==========================================
+    // 3. SALTAR: Botón A (BTN_A = 0)
+    // ==========================================
+    const btnA = gp.buttons[BTN_A] && gp.buttons[BTN_A].pressed;
+    
+    if (btnA) { 
       if (!ultimoEstadoSalto) {
         if (typeof saltar === 'function') saltar();
         ultimoEstadoSalto = true;
@@ -78,7 +82,7 @@
     }
 
     // ==========================================
-    // 3. DISPARAR: Botón R / Gatillo R
+    // 4. DISPARAR: Gatillo RT (Eje 5) o Botón RB (Botón 5)
     // ==========================================
     const rtPresionado = (gp.axes[EJE_RT] < -UMBRAL_GATILLO) || (gp.axes[EJE_RT] > UMBRAL_GATILLO);
     const rbPresionado = gp.buttons[BTN_RB] && gp.buttons[BTN_RB].pressed;
