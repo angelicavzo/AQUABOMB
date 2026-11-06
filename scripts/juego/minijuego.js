@@ -8,6 +8,8 @@ const IMAGENES_ING = { pan_sup: "pan_de_algas_1.png", pan_inf: "pan_de_algas_2.p
   queso: "queso.png", cebolla: "cebolla.png", tomate: "tomate.png", pepinillos: "pepinillos.png" };
 // Tamaño de los ingredientes con imagen, relativo a su recuadro (ancho × alto máximos). Súbelo para verlos más grandes.
 const ESCALA_ING = { ancho: 1.25, alto: 2.8 };
+// Tamaño de los ingredientes ya colocados en "TU HAMBURGUESA": caben en su renglón para no tapar los demás.
+const ESCALA_PUESTA = { ancho: 1, alto: 1.3 };
 //sonido
 
 // Tamaño (px) de cada personaje dentro del juego. Si se ve estirado, cambia w y h.
@@ -234,7 +236,7 @@ function dibujar() {
     const h = hueco(i); c.setLineDash([4, 3]); c.strokeStyle = "rgba(255,255,255,.4)"; c.lineWidth = 1.5; redondo(c, h.x - 80, h.y - 19, 160, 19, 6); c.stroke(); c.setLineDash([]);
     c.fillStyle = "rgba(255,255,255,.6)"; c.font = "11px Arial"; c.textAlign = "center"; c.fillText((i + 1) + ". " + ING_CORTO[ing], h.x, h.y - 5);
   });
-  J.piezas.forEach(p => { const puesta = p.estado === "puesta"; dibujarPieza(c, p.ing, p.x, p.y, puesta ? 160 : MJ.PIEZA_W, puesta ? 19 : MJ.PIEZA_H, N); });
+  J.piezas.forEach(p => { const puesta = p.estado === "puesta"; dibujarPieza(c, p.ing, p.x, p.y, puesta ? 160 : MJ.PIEZA_W, puesta ? 19 : MJ.PIEZA_H, N, puesta ? ESCALA_PUESTA : ESCALA_ING); });
   J.balas.forEach(b => {
     c.beginPath();
     if (J.arma === "burbuja") { c.fillStyle = "rgba(150,220,255,.55)"; c.strokeStyle = "#fff"; c.lineWidth = 2; c.arc(b.x, b.y, 9, 0, 7); c.fill(); c.stroke(); }
@@ -250,10 +252,10 @@ function dibujar() {
   if (J.msg) dibujarMensaje(c);
 }
 
-function dibujarPieza(c, ing, x, y, w, h, N) {
+function dibujarPieza(c, ing, x, y, w, h, N, esc = ESCALA_ING) {
   const panes = ing.startsWith("pan"), img = IMG[imgDe(ing)], png = IMG_ING[ing];
   if (png) {                                 // PNG del ingrediente: completo, sin deformar, apoyado sobre el piso
-    const anchoMax = w * ESCALA_ING.ancho, altoMax = h * ESCALA_ING.alto;
+    const anchoMax = w * esc.ancho, altoMax = h * esc.alto;
     const r = Math.min(anchoMax / png.w, altoMax / png.h), dw = png.w * r, dh = png.h * r;
     if (panes && N && N.panHue) c.filter = N.panHue;
     c.drawImage(png.img, png.x, png.y, png.w, png.h, x - dw / 2, y - dh, dw, dh);
@@ -288,7 +290,7 @@ function dibujarMensaje(c) {
   if (m.final) {
     const orden = RECETA.flat();                          // de abajo hacia arriba
     orden.forEach((ing, i) => {
-      const y = 500 - i * 26; dibujarPieza(c, ing, 300, y, 190, 24, NIVELES[2]);
+      const y = 500 - i * 26; dibujarPieza(c, ing, 300, y, 190, 24, NIVELES[2], ESCALA_PUESTA);
       c.fillStyle = "#fff"; c.font = "16px Arial"; c.textAlign = "left"; c.fillText((i + 1) + ". " + ING_NOMBRE[ing], 440, y - 6);
     });
     c.textAlign = "center";
