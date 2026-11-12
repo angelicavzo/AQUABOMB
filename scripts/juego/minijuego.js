@@ -5,7 +5,7 @@ const CARPETA_IMG = "assets/juego/";        // carpeta de las imágenes
 const IMAGENES = ["bob", "plankton", "karen", "robot"];
 // Otras imágenes con nombre de archivo propio dentro de CARPETA_IMG
 const IMAGENES_PNG = { perdiste: "cofre_de_cacahuetes_perdio.png",   // pantalla al perder el minijuego
-  gano_cofre: "cofre_de_cacahuates_gano.png",                          // pantalla al ganar el nivel 1 (cofre de cacahuates)
+  gano_cofre: "cofre_de_cacahuates_gano.png",                          // pantalla al ganar los niveles 1 y 2 (cofre de cacahuates)
   crustaceo: "fondo_crustaceo_cascarudo.jpeg" };                       // fondo del juego y de la pantalla final
 // Animación de Bob Esponja (PNG sin fondo en nueva_imagen/): 4 cuadros por estado
 const CARPETA_BOB = CARPETA_IMG + "nueva_imagen/";
@@ -217,7 +217,7 @@ function revisarNivel() {
   J.puntos += 1000;
   const sig = () => { J.vidas = MJ.VIDAS; cargarNivel(J.nivel + 1); J.msg = null; };   // al pasar de nivel se recuperan las vidas
   if (J.nivel === 0) { J.arma = "cacahuate"; J.msg = { titulo: "¡Abriste el cofre de cacahuates!", lineas: ["Ahora tus 3 disparos son cacahuates.", "Clic o Enter para el nivel 2."], pantalla: "gano_cofre", pie: "Clic o Enter para el nivel 2.", accion: sig }; }
-  else if (J.nivel < NIVELES.length - 1) J.msg = { titulo: "¡Nivel completado!", lineas: ["Clic o Enter para el siguiente nivel."], accion: sig };
+  else if (J.nivel < NIVELES.length - 1) J.msg = { titulo: "¡Nivel completado!", lineas: ["Clic o Enter para el siguiente nivel."], pantalla: "gano_cofre", pie: "Clic o Enter para el nivel " + (J.nivel + 2) + ".", accion: sig };
   else {
     detenerSonido("cancion_juego"); sonar("gana_juego");
     J.msg = { titulo: "¡Bob Esponja llegó al Crustáceo Cascarudo!", lineas: [], final: true, accion: cerrarMinijuego };
