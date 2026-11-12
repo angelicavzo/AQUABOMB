@@ -161,10 +161,16 @@
     return "polygon(" + pts.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",") + ")";
   }
 
-  function celebrarVictoria(alTerminar) {
+  // opciones.receta = false  → sin la receta de papel: lluvia, la hamburguesa se abre, pausa y se retira
+  //                            (lo usa el minijuego al ganar el nivel 3).
+  // opciones.zIndex           → para mostrarse encima de otra ventana (el minijuego usa z-index 999).
+  function celebrarVictoria(alTerminar, opciones = {}) {
     if (escena) return;                                    // nunca dos celebraciones
-    escena = { activa: true, raf: 0, alTerminar };
+    const receta = opciones.receta !== false;
+    const D = receta ? T : Object.assign({}, T, { papel: 0, pausa: 1200 });   // duraciones de esta celebración
+    escena = { activa: true, raf: 0, alTerminar, receta };
     const capa = crearEscena();
+    if (opciones.zIndex) capa.style.zIndex = opciones.zIndex;
     escena.capa = capa;
     const lienzo = capa.querySelector("#celebracionLienzo"), g = lienzo.getContext("2d");
     const velo = capa.querySelector("#celebracionVelo"), oscuro = capa.querySelector("#celebracionOscuro");
@@ -231,7 +237,7 @@
       // Lluvia: posiciones repartidas por columnas barajadas (nada de cuadrícula) y tiempos escalonados
       const columnas = Array.from({ length: CANTIDAD_LLUVIA }, (_, i) => i).sort(() => Math.random() - .5);
       const lluvia = columnas.map((col, n) => ({
-        nace: n / CANTIDAD_LLUVIA * (T.lluvia - 500) + Math.random() * 180,     // aparecen poco a poco
+        nace: n / CANTIDAD_LLUVIA * (D.lluvia - 500) + Math.random() * 180,     // aparecen poco a poco
         xr: (col + .2 + Math.random() * .6) / CANTIDAD_LLUVIA,                  // posición horizontal (0–1)
         tam: .8 + Math.random() * .45,                                          // un poco más grandes o chicas
         cruce: 1500 + Math.random() * 1100,                                     // ms en cruzar la pantalla
@@ -242,7 +248,7 @@
 
       const t0 = performance.now();
       const fases = {}; let acc = 0;
-      for (const [k, d] of Object.entries(T)) { fases[k] = [acc, acc + d]; acc += d; }
+      for (const [k, d] of Object.entries(D)) { fases[k] = [acc, acc + d]; acc += d; }
       escena.fases = fases;
       let estadoProta = null;                              // posición de la protagonista al terminar la lluvia
       let victoriaMostrada = false;
@@ -288,9 +294,9 @@
             dibujar(0, p.x, p.y, p.k, p.rot);
           } else {
             if (!estadoProta) estadoProta = posProta(p0 - l0);
-            const e = estadoProta, dur = T.protagonista / 1000;
-            const um = tramo(t, p0, p0 + T.protagonista * .6);                // desplazamiento al centro
-            const us = entraSale(tramo(t, p0 + T.protagonista * .3, p1));     // crecimiento
+            const e = estadoProta, dur = D.protagonista / 1000;
+            const um = tramo(t, p0, p0 + D.protagonista * .6);                // desplazamiento al centro
+            const us = entraSale(tramo(t, p0 + D.protagonista * .3, p1));     // crecimiento
             const x = hermite(e.x, 0, W / 2, suave(um));
             const y = hermite(e.y, e.vy * dur * .6, H / 2, um);               // conserva su velocidad y frena
             const rot = mezcla(e.rot, 0, sale(um));
@@ -312,7 +318,7 @@
         }
 
         // ----- receta: sale de dentro de la hamburguesa, crece, se despliega y se desarruga -----
-        if (t >= r0) {
+        if (receta && t >= r0) {
           const u = tramo(t, r0, r1);
           const sube = sale(tramo(u, 0, .4));                 // sale hacia el frente
           const abre = entraSale(tramo(u, .3, 1));            // se despliega
@@ -350,7 +356,7 @@
     function mostrarVictoriaDebajo() {
       escena.alTerminar && escena.alTerminar();
       escena.alTerminar = null;
-      const img = document.querySelector("#pantallaVictoria img");
+      const img = escena.receta && document.querySelector("#pantallaVictoria img");
       if (img) {
         img.style.transition = "none"; img.style.filter = "brightness(.3)";
         void img.offsetWidth;

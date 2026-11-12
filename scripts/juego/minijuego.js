@@ -26,9 +26,9 @@ const TAMANO = { bob: { w: 46, h: 58 }, plankton: { w: 38, h: 46 }, karen: { w: 
 const COLOR_PJ = { bob: "#f7e03c", plankton: "#2e9e4f", karen: "#4a90c2", robot: "#8a949e" };   // color si no hay imagen
 const ING_COLOR = { pan: "#e9a23b", carne: "#7a2e1d", lechuga: "#4caf50", queso: "#ffd23f", cebolla: "#e8d5f0", tomate: "#e53935",
   ketchup: "#c62828", mostaza: "#e6b800", pepinillos: "#6a9a2a", tocineta: "#c0533a", espatula: "#9aa5b1" };
-const ING_NOMBRE = { pan_inf: "Pan de algas (pan inferior)", carne: "Carne de res", lechuga: "Lechuga de mar", queso: "Queso de mar",
+const ING_NOMBRE = { pan_inf: "Pan de algas", carne: "Carne de res", lechuga: "Lechuga de mar", queso: "Queso de mar",
   cebolla: "Cebolla de mar", tomate: "Tomate de mar", ketchup: "Kétchup de mar", mostaza: "Mostaza de mar",
-  pepinillos: "Pepinillos encurtidos de mar", pan_sup: "Pan de algas (pan superior)", tocineta: "Tocineta crujiente", espatula: "Espátula para voltear" };
+  pepinillos: "Pepinillos encurtidos de mar", pan_sup: "Pan de algas", tocineta: "Tocineta crujiente", espatula: "Espátula para voltear" };
 const MJ = { W: 960, H: 600, PIEZA_W: 96, PIEZA_H: 22, PISOS: [150, 290, 430], BANDA: 500, LIMITE_X: 715,
   ESCALERAS: [60, 390, 700], PANEL_X: 745, PANEL_W: 200, VEL_JUGADOR: 3, DISPAROS: 3, VIDAS: 3, SALTO: 7.5, GRAVEDAD: 0.55 };   // SALTO = fuerza del salto
 
@@ -220,7 +220,11 @@ function revisarNivel() {
   else if (J.nivel < NIVELES.length - 1) J.msg = { titulo: "¡Nivel completado!", lineas: ["Clic o Enter para el siguiente nivel."], pantalla: "gano_cofre", pie: "Clic o Enter para el nivel " + (J.nivel + 2) + ".", accion: sig };
   else {
     detenerSonido("cancion_juego"); sonar("gana_juego");
-    J.msg = { titulo: "¡Bob Esponja llegó al Crustáceo Cascarudo!", lineas: [], final: true, accion: cerrarMinijuego };
+    // Primero la celebración (lluvia de hamburguesas → una se abre a la mitad) y después la hamburguesa con sus ingredientes
+    J.msg = { titulo: "¡Bob Esponja llegó al Crustáceo Cascarudo!", lineas: [], final: true, oculto: true, accion: cerrarMinijuego };
+    const mostrarFinal = () => { if (J.msg && J.msg.final) J.msg.oculto = false; };
+    if (typeof celebrarVictoria === "function") celebrarVictoria(mostrarFinal, { receta: false, zIndex: 1000 });
+    else mostrarFinal();
   }
 }
 
@@ -296,7 +300,8 @@ function dibujarPj(c, tipo, x, y, dir, cuadro) {   // cuadro = nombre de la imag
   c.restore();
 }
 function dibujarMensaje(c) {
-  const m = J.msg; if (m.final && IMG.crustaceo) cubrir(c, IMG.crustaceo, 0, 0, MJ.W, MJ.H);
+  const m = J.msg; if (m.oculto) return;   // la celebración aún se está viendo encima
+  if (m.final && IMG.crustaceo) cubrir(c, IMG.crustaceo, 0, 0, MJ.W, MJ.H);
   c.fillStyle = "rgba(0,0,0,.78)"; c.fillRect(0, 0, MJ.W, MJ.H);
   c.fillStyle = "#1b2a41"; c.strokeStyle = "#f7c948"; c.lineWidth = 6; redondo(c, 100, 70, 760, 460, 24); c.fill(); c.stroke();
   if (m.pantalla && IMG[m.pantalla]) {      // la imagen ya trae el texto
@@ -319,7 +324,7 @@ function dibujarMensaje(c) {
 }
 
 // ---------- VENTANA Y CONTROLES ----------
-function continuarMensaje() { if (J.msg) { const a = J.msg.accion; J.msg = null; a(); } }
+function continuarMensaje() { if (J.msg && !J.msg.oculto) { const a = J.msg.accion; J.msg = null; a(); } }
 function crearUI() {
   if (J.velo) return;
   const v = document.createElement("div"); v.id = "veloJuego"; v.className = "oculto";
@@ -351,6 +356,7 @@ function abrirMinijuego() {
   nuevoJuego(); J.ult = performance.now(); J.acu = 0; requestAnimationFrame(bucle);
 }
 function cerrarMinijuego() {
+  if (typeof cancelarCelebracion === "function") cancelarCelebracion();
   J.activo = false; J.velo.classList.add("oculto");
   ["cancion_juego", "gana_juego", "derrota_juego"].forEach(detenerSonido);
   document.dispatchEvent(new Event("minijuego-cerrado"));
