@@ -2,9 +2,10 @@
 // ---------- CONFIGURACIÓN (todo lo que puedes tocar está aquí arriba) ----------
 const EXT_IMAGENES = "jpg";                 // si usas PNG con transparencia, cambia a "png"
 const CARPETA_IMG = "assets/juego/";        // carpeta de las imágenes
-const IMAGENES = ["bob", "plankton", "karen", "robot", "corazon"];
+const IMAGENES = ["bob", "plankton", "karen", "robot"];
 // Otras imágenes con nombre de archivo propio dentro de CARPETA_IMG
-const IMAGENES_PNG = { perdiste: "cofre_de_cacahuetes.png",          // pantalla al perder el minijuego
+const IMAGENES_PNG = { perdiste: "cofre_de_cacahuetes_perdio.png",   // pantalla al perder el minijuego
+  gano_cofre: "cofre_de_cacahuates_gano.png",                          // pantalla al ganar los niveles 1 y 2 (cofre de cacahuates)
   crustaceo: "fondo_crustaceo_cascarudo.jpeg" };                       // fondo del juego y de la pantalla final
 // Animación de Bob Esponja (PNG sin fondo en nueva_imagen/): 4 cuadros por estado
 const CARPETA_BOB = CARPETA_IMG + "nueva_imagen/";
@@ -13,7 +14,7 @@ const CUADROS_BOB = 4, VEL_ANIM_BOB = 6;   // cambia de cuadro cada 6 fotogramas
 // Ingredientes con imagen PNG propia (fondo transparente) dentro de CARPETA_IMG
 const IMAGENES_ING = { pan_sup: "pan_de_algas_1.png", pan_inf: "pan_de_algas_2.png", carne: "carne.png", lechuga: "lechuga.png",
   queso: "queso.png", cebolla: "cebolla.png", tomate: "tomate.png", pepinillos: "pepinillos.png",
-  ketchup: "salsa_roja.png", mostaza: "salsa_amarilla.png", espatula: "espatula.png" };
+  ketchup: "salsa_roja.png", mostaza: "salsa_amarilla.png", espatula: "espatula.png", tocineta: "tocineta.png" };
 // Tamaño de los ingredientes con imagen, relativo a su recuadro (ancho × alto máximos). Súbelo para verlos más grandes.
 const ESCALA_ING = { ancho: 1.25, alto: 2.8 };
 // Tamaño de los ingredientes ya colocados en "TU HAMBURGUESA": caben en su renglón para no tapar los demás.
@@ -24,22 +25,22 @@ const ESCALA_PUESTA = { ancho: 1, alto: 1.3 };
 const TAMANO = { bob: { w: 46, h: 58 }, plankton: { w: 38, h: 46 }, karen: { w: 46, h: 50 }, robot: { w: 46, h: 54 } };
 const COLOR_PJ = { bob: "#f7e03c", plankton: "#2e9e4f", karen: "#4a90c2", robot: "#8a949e" };   // color si no hay imagen
 const ING_COLOR = { pan: "#e9a23b", carne: "#7a2e1d", lechuga: "#4caf50", queso: "#ffd23f", cebolla: "#e8d5f0", tomate: "#e53935",
-  ketchup: "#c62828", mostaza: "#e6b800", pepinillos: "#6a9a2a", corazon: "#ff4d8d", espatula: "#9aa5b1" };
-const ING_NOMBRE = { pan_inf: "Pan de algas (pan inferior)", carne: "Carne de res", lechuga: "Lechuga de mar", queso: "Queso de mar",
+  ketchup: "#c62828", mostaza: "#e6b800", pepinillos: "#6a9a2a", tocineta: "#c0533a", espatula: "#9aa5b1" };
+const ING_NOMBRE = { pan_inf: "Pan de algas", carne: "Carne de res", lechuga: "Lechuga de mar", queso: "Queso de mar",
   cebolla: "Cebolla de mar", tomate: "Tomate de mar", ketchup: "Kétchup de mar", mostaza: "Mostaza de mar",
-  pepinillos: "Pepinillos encurtidos de mar", pan_sup: "Pan de algas (pan superior)", corazon: "Corazón de amor", espatula: "Espátula para voltear" };
+  pepinillos: "Pepinillos encurtidos de mar", pan_sup: "Pan de algas", tocineta: "Tocineta crujiente", espatula: "Espátula para voltear" };
 const MJ = { W: 960, H: 600, PIEZA_W: 96, PIEZA_H: 22, PISOS: [150, 290, 430], BANDA: 500, LIMITE_X: 715,
   ESCALERAS: [60, 390, 700], PANEL_X: 745, PANEL_W: 200, VEL_JUGADOR: 3, DISPAROS: 3, VIDAS: 3, SALTO: 7.5, GRAVEDAD: 0.55 };   // SALTO = fuerza del salto
 
 // UNA sola Cangreburguer por nivel. FILAS = ingredientes de cada piso (el primero es el piso de arriba).
 // Las salsas (kétchup y mostaza) van juntas en el mismo piso, una al lado de la otra.
-const FILAS = [["pepinillos", "pan_sup", "corazon", "espatula"], ["cebolla", "tomate", "ketchup", "mostaza"], ["pan_inf", "carne", "lechuga", "queso"]];
+const FILAS = [["pepinillos", "pan_sup", "tocineta", "espatula"], ["cebolla", "tomate", "ketchup", "mostaza"], ["pan_inf", "carne", "lechuga", "queso"]];
 const COLS_X = [165, 295, 495, 625];   // posición horizontal de los 4 ingredientes de cada piso
 // RECETA = orden en que se arma la hamburguesa en la zona de ensamblaje (de ABAJO hacia ARRIBA)
-const RECETA = ["pan_inf", "carne", "lechuga", "queso", "cebolla", "tomate", "ketchup", "mostaza", "pepinillos", "pan_sup", "corazon", "espatula"];
+const RECETA = ["pan_inf", "carne", "tocineta", "lechuga", "queso", "cebolla", "tomate", "ketchup", "mostaza", "pepinillos", "pan_sup", "espatula"];
 
 const ING_CORTO = { pan_inf: "Pan inf.", carne: "Carne", lechuga: "Lechuga", queso: "Queso", cebolla: "Cebolla", tomate: "Tomate",
-  ketchup: "Kétchup", mostaza: "Mostaza", pepinillos: "Pepinillos", pan_sup: "Pan sup.", corazon: "Corazón", espatula: "Espátula" };
+  ketchup: "Kétchup", mostaza: "Mostaza", pepinillos: "Pepinillos", pan_sup: "Pan sup.", tocineta: "Tocineta", espatula: "Espátula" };
 const NIVELES = [
   { enemigos: ["plankton", "karen"], velEnemigo: 1.3 },
   { enemigos: ["plankton", "karen", "robot"], velEnemigo: 1.6 },
@@ -215,11 +216,15 @@ function revisarNivel() {
 
   J.puntos += 1000;
   const sig = () => { J.vidas = MJ.VIDAS; cargarNivel(J.nivel + 1); J.msg = null; };   // al pasar de nivel se recuperan las vidas
-  if (J.nivel === 0) { J.arma = "cacahuate"; J.msg = { titulo: "¡Abriste el cofre de cacahuates!", lineas: ["Ahora tus 3 disparos son cacahuates.", "Clic o Enter para el nivel 2."], img: "cofre", accion: sig }; }
-  else if (J.nivel < NIVELES.length - 1) J.msg = { titulo: "¡Nivel completado!", lineas: ["Clic o Enter para el siguiente nivel."], accion: sig };
+  if (J.nivel === 0) { J.arma = "cacahuate"; J.msg = { titulo: "¡Abriste el cofre de cacahuates!", lineas: ["Ahora tus 3 disparos son cacahuates.", "Clic o Enter para el nivel 2."], pantalla: "gano_cofre", pie: "Clic o Enter para el nivel 2.", accion: sig }; }
+  else if (J.nivel < NIVELES.length - 1) J.msg = { titulo: "¡Nivel completado!", lineas: ["Clic o Enter para el siguiente nivel."], pantalla: "gano_cofre", pie: "Clic o Enter para el nivel " + (J.nivel + 2) + ".", accion: sig };
   else {
     detenerSonido("cancion_juego"); sonar("gana_juego");
-    J.msg = { titulo: "¡Bob Esponja llegó al Crustáceo Cascarudo!", lineas: [], final: true, accion: cerrarMinijuego };
+    // Primero la celebración (lluvia de hamburguesas → una se abre a la mitad) y después la hamburguesa con sus ingredientes
+    J.msg = { titulo: "¡Bob Esponja llegó al Crustáceo Cascarudo!", lineas: [], final: true, oculto: true, accion: cerrarMinijuego };
+    const mostrarFinal = () => { if (J.msg && J.msg.final) J.msg.oculto = false; };
+    if (typeof celebrarVictoria === "function") celebrarVictoria(mostrarFinal, { receta: false, zIndex: 1000 });
+    else mostrarFinal();
   }
 }
 
@@ -235,13 +240,6 @@ function dibujar() {
     c.beginPath(); c.moveTo(x - 13, J.pisos[0]); c.lineTo(x - 13, J.pisos[J.L]); c.moveTo(x + 13, J.pisos[0]); c.lineTo(x + 13, J.pisos[J.L]);
     for (let y = J.pisos[0] + 12; y < J.pisos[J.L]; y += 16) { c.moveTo(x - 13, y); c.lineTo(x + 13, y); } c.stroke();
   });
-  // grupos de ingredientes (de 2 en 2); el grupo de kétchup + mostaza lleva la etiqueta SALSAS
-  FILAS.forEach((fila, r) => [0, 2].forEach(k => {
-    const a = COLS_X[k], b = COLS_X[k + 1], salsas = [fila[k], fila[k + 1]].every(i => i === "ketchup" || i === "mostaza");
-    c.setLineDash([5, 4]); c.strokeStyle = salsas ? "#f7c948" : "rgba(255,255,255,.3)"; c.lineWidth = 2;
-    redondo(c, a - MJ.PIEZA_W / 2 - 6, J.pisos[r] - MJ.PIEZA_H - 8, b - a + MJ.PIEZA_W + 12, MJ.PIEZA_H + 12, 10); c.stroke(); c.setLineDash([]);
-    if (salsas) { c.fillStyle = "#f7c948"; c.font = "bold 12px Arial"; c.textAlign = "center"; c.fillText("SALSAS", (a + b) / 2, J.pisos[r] - MJ.PIEZA_H - 14); }
-  }));
   // zona de ensamblaje: la hamburguesa se va armando aquí
   c.fillStyle = "rgba(10,20,45,.78)"; redondo(c, MJ.PANEL_X, 245, MJ.PANEL_W, 325, 14); c.fill();
   c.strokeStyle = "#f7c948"; c.lineWidth = 4; c.stroke();
@@ -302,10 +300,15 @@ function dibujarPj(c, tipo, x, y, dir, cuadro) {   // cuadro = nombre de la imag
   c.restore();
 }
 function dibujarMensaje(c) {
-  const m = J.msg; if (m.final && IMG.crustaceo) cubrir(c, IMG.crustaceo, 0, 0, MJ.W, MJ.H);
+  const m = J.msg; if (m.oculto) return;   // la celebración aún se está viendo encima
+  if (m.final && IMG.crustaceo) cubrir(c, IMG.crustaceo, 0, 0, MJ.W, MJ.H);
   c.fillStyle = "rgba(0,0,0,.78)"; c.fillRect(0, 0, MJ.W, MJ.H);
   c.fillStyle = "#1b2a41"; c.strokeStyle = "#f7c948"; c.lineWidth = 6; redondo(c, 100, 70, 760, 460, 24); c.fill(); c.stroke();
-  if (m.pantalla && IMG[m.pantalla]) { contener(c, IMG[m.pantalla], 115, 85, 730, 430); return; }   // la imagen ya trae el texto
+  if (m.pantalla && IMG[m.pantalla]) {      // la imagen ya trae el texto
+    contener(c, IMG[m.pantalla], 115, 85, 730, m.pie ? 395 : 430);
+    if (m.pie) { c.fillStyle = "#54d6a2"; c.font = "20px Arial"; c.textAlign = "center"; c.fillText(m.pie, 480, 510); }
+    return;
+  }
   c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "34px 'Lilita One', 'Arial Black', sans-serif"; c.fillText(m.titulo, 480, 125);
   c.font = "20px Arial"; m.lineas.forEach((l, i) => c.fillText(l, 480, 190 + i * 30));
   if (m.img) { if (IMG[m.img]) contener(c, IMG[m.img], 300, 240, 360, 270); else { c.font = "90px Arial"; c.fillText("🧰", 480, 360); } }
@@ -321,7 +324,7 @@ function dibujarMensaje(c) {
 }
 
 // ---------- VENTANA Y CONTROLES ----------
-function continuarMensaje() { if (J.msg) { const a = J.msg.accion; J.msg = null; a(); } }
+function continuarMensaje() { if (J.msg && !J.msg.oculto) { const a = J.msg.accion; J.msg = null; a(); } }
 function crearUI() {
   if (J.velo) return;
   const v = document.createElement("div"); v.id = "veloJuego"; v.className = "oculto";
@@ -353,6 +356,7 @@ function abrirMinijuego() {
   nuevoJuego(); J.ult = performance.now(); J.acu = 0; requestAnimationFrame(bucle);
 }
 function cerrarMinijuego() {
+  if (typeof cancelarCelebracion === "function") cancelarCelebracion();
   J.activo = false; J.velo.classList.add("oculto");
   ["cancion_juego", "gana_juego", "derrota_juego"].forEach(detenerSonido);
   document.dispatchEvent(new Event("minijuego-cerrado"));
