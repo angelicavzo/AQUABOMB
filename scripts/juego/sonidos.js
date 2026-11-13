@@ -5,7 +5,7 @@
 //   bucle    : true = se repite sin parar.
 const SONIDOS = {
   calamardo:     { archivo: "assets/musica/calamardo.mp3",        volumen: 1.0, inicio: 0, duracion: 11 },
-  cancion_juego: { archivo: "assets/musica/cancion_juego.mp3",    volumen: 0.5, inicio: 0, duracion: 0, bucle: true },
+  cancion_juego: { archivo: "assets/musica/casar.mp3",    volumen: 0.5, inicio: 0, duracion: 0, bucle: true },
   gana_juego:    { archivo: "assets/musica/gana_juego.mp3",       volumen: 0.9, inicio: 0, duracion: 8 },
   derrota_juego: { archivo: "assets/musica/derrota_juego.mp3",    volumen: 0.9, inicio: 0, duracion: 0 },
   disparo:       { archivo: "assets/musica/disparo_burbujar.mp3", volumen: 0.6, inicio: 0, duracion: 0 },
