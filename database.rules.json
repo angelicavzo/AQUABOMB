@@ -1,0 +1,55 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+
+    "salas": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+
+      "$codigo": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "$codigo.matches(/^[A-Z]{5}$/) && newData.hasChildren(['grupo', 'lenguaje', 'estado', 'semilla'])",
+
+        "grupo": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+        "lenguaje": { ".validate": "newData.val() === 'python' || newData.val() === 'c'" },
+        "estado": { ".validate": "newData.val() === 'espera' || newData.val() === 'jugando' || newData.val() === 'cerrada'" },
+        "semilla": { ".validate": "newData.isNumber()" },
+        "creada": { ".validate": "newData.isNumber()" },
+        "inicio": { ".validate": "newData.isNumber()" },
+        "expulsados": { "$uid": { ".validate": "newData.val() === true" } },
+
+        "jugadores": {
+          "$idJugador": {
+            ".write": "auth != null && auth.uid === $idJugador && root.child('salas').child($codigo).child('estado').val() !== 'cerrada' && !root.child('salas').child($codigo).child('expulsados').child(auth.uid).exists() && (data.exists() ? (data.child('estado').val() !== 'termino' && (newData.exists() || root.child('salas').child($codigo).child('estado').val() === 'espera')) : root.child('salas').child($codigo).child('estado').val() === 'espera')",
+            ".validate": "newData.hasChildren(['nombre', 'personaje', 'estado'])",
+
+            "nombre": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20" },
+            "personaje": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40" },
+            "estado": { ".validate": "newData.val() === 'esperando' || newData.val() === 'jugando' || newData.val() === 'termino'" },
+            "modulos": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
+            "errores": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "pistas": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "tiempoUsado": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 360" },
+            "tiempoFinal": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+            "gano": { ".validate": "newData.isBoolean()" },
+            "terminoEn": { ".validate": "newData.isNumber()" },
+            "unido": { ".validate": "newData.isNumber()" },
+            "empezo": { ".validate": "newData.isNumber()" },
+            "inicioModulo": { ".validate": "newData.isNumber()" },
+            "$otro": { ".validate": false }
+          }
+        },
+
+        "$otro": { ".validate": false }
+      }
+    }
+  }
+}
