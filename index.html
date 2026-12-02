@@ -11,6 +11,7 @@
 
   <link rel="stylesheet" href="estilos.css">
   <link rel="stylesheet" href="play.css">
+  <link rel="stylesheet" href="sala.css">
 </head>
 
 <body>
@@ -187,6 +188,67 @@
 
   </div>
 
+  <!-- ================= MODO SALA (scripts/sala/) =================
+       Aparecen después del PLAY. "Jugar solo" deja ver la pantalla de elegir lenguaje de siempre. -->
+
+  <div id="modoJuego" class="velo veloSala oculto">
+    <div class="tarjeta tarjetaSala">
+      <h2>¿Cómo quieres jugar?</h2>
+      <div class="opcionesModo">
+        <button id="btnJugarSolo" class="botonModo">
+          <img src="assets/personajes/alix.png" alt=""><b>Jugar solo</b><small>Practica cuantas veces quieras</small>
+        </button>
+        <button id="btnEntrarSala" class="botonModo">
+          <img src="assets/personajes/bob_esponja.png" alt=""><b>Entrar a sala</b><small>Compite con tu grupo</small>
+        </button>
+      </div>
+      <p id="avisoSala" class="avisoSala oculto"></p>
+      <p id="mejorMarca" class="notaSala"></p>
+    </div>
+  </div>
+
+  <div id="entrarSala" class="velo veloSala oculto">
+    <form id="formSala" class="tarjeta tarjetaSala" autocomplete="off" novalidate>
+      <h2>Entrar a una sala</h2>
+      <div class="camposSala">
+        <label>Código de la sala<input id="codigoSala" class="campoCodigo" maxlength="5" placeholder="ABCDE" spellcheck="false"></label>
+        <label>Tu nombre<input id="nombreJugador" maxlength="20" placeholder="Ej.: Ana"></label>
+      </div>
+      <p class="etiquetaSala">Elige tu personaje</p>
+      <div id="listaPersonajes" class="listaPersonajes"></div>
+      <p id="mensajeSala" class="mensajeSala"></p>
+      <div class="botonesSala">
+        <button type="button" id="btnVolverModo" class="secundario">Volver</button>
+        <button type="submit" id="btnUnirse">Entrar</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="salaEspera" class="velo veloSala oculto">
+    <div class="tarjeta tarjetaSala">
+      <h2 id="esperaGrupo"></h2>
+      <p class="notaSala">Sala <b id="esperaCodigo"></b> · <span id="esperaLenguaje"></span> · <span id="esperaCuantos"></span> jugadores</p>
+      <ul id="esperaJugadores" class="listaJugadores"></ul>
+      <p class="esperando">Esperando a que el profe inicie la partida<span class="puntos"></span></p>
+      <div class="botonesSala"><button id="btnSalirSala" class="secundario">Salir de la sala</button></div>
+    </div>
+  </div>
+
+  <div id="resultadoSala" class="velo veloSala oculto">
+    <div class="tarjeta tarjetaSala tarjetaResultado">
+      <h2 id="resultadoTitulo"></h2>
+      <p id="resultadoPuesto" class="puestoSala"></p>
+      <div id="resultadoMetricas" class="metricasSala"></div>
+      <div class="cajaTabla">
+        <table class="tablaRanking">
+          <thead><tr><th>#</th><th>Jugador</th><th>Módulos</th><th>Tiempo final</th></tr></thead>
+          <tbody id="resultadoTabla"></tbody>
+        </table>
+      </div>
+      <div class="botonesSala"><button id="btnVolverInicio">Volver al inicio</button></div>
+    </div>
+  </div>
+
   <!-- ================= SCRIPTS DEL COMPILADOR ================= -->
 
   <script src="scripts/compilador/errores.js"></script>
@@ -214,6 +276,17 @@
   <script src="scripts/juego/bomba_lottie.js"></script>
   <script src="scripts/juego/celebracion.js"></script>
   <script src="scripts/juego/derrota.js"></script>
+
+  <!-- ================= MODO SALA =================
+       Firebase (SDK compat) desde el CDN oficial. Sin internet no carga y el juego sigue en modo solo. -->
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
+  <script src="scripts/sala/firebase-config.js"></script>
+  <script src="scripts/sala/conexion.js"></script>
+  <script src="scripts/sala/personajes.js"></script>
+  <script src="scripts/sala/ranking.js"></script>
+  <script src="scripts/sala/sala.js"></script>
 
 
   <!-- ================= CONTROL DE MÚSICA ================= -->

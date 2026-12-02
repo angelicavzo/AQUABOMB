@@ -41,7 +41,8 @@ function cambiarFase(fase) {
 
 // ---------- inicio y fin ----------
 // semilla = null → modo solo (retos al azar). semilla = número → modo sala (misma bomba para todos).
-function iniciar(lenguaje, semilla = null) {
+// reanudar (solo sala, al reconectarse): { modulos, errores, pistas, tTotal, tModulo } para seguir donde iba.
+function iniciar(lenguaje, semilla = null, reanudar = null) {
   detenerReloj();                        // nunca quedan dos relojes activos
   if (typeof cancelarCelebracion === "function") cancelarCelebracion();
   if (typeof cancelarDerrota === "function") cancelarDerrota();
@@ -58,6 +59,12 @@ function iniciar(lenguaje, semilla = null) {
   });
   reglasPrevias = estado.partida.map(p => p.regla.id);
   estado.tTotal = TIEMPO_TOTAL_SEGUNDOS; estado.tModulo = TIEMPO_MODULO_SEGUNDOS;
+  if (reanudar) {                        // los módulos se resuelven en orden: los primeros quedan resueltos
+    estado.partida.slice(0, reanudar.modulos).forEach(p => { p.resuelto = true; });
+    estado.activo = Math.min(reanudar.modulos, MODULOS.length - 1);
+    estado.errores = reanudar.errores; estado.pistasTotal = reanudar.pistas;
+    estado.tTotal = reanudar.tTotal; estado.tModulo = reanudar.tModulo;
+  }
   $("inicio").classList.add("oculto"); ocultarResultado();
   const nom = lenguaje === "python" ? "Python" : "C";
   $("tituloEjemplos").textContent = `Ejemplos de ${nom}`;
@@ -124,10 +131,13 @@ function ocultarResultado() {
   document.querySelectorAll(".pantallaResultado").forEach(p => p.classList.add("oculto"));
 }
 // JUGAR DE NUEVO: BOMB DEFUSE desde cero, con el mismo lenguaje (nuevos retos, datos y relojes)
-function jugarDeNuevo() { if (estado.fase === FASE.VICTORIA || estado.fase === FASE.DERROTA) iniciar(estado.lenguaje); }
+function jugarDeNuevo() {
+  if (estado.semilla !== null) return;   // en modo sala solo vale la primera partida
+  if (estado.fase === FASE.VICTORIA || estado.fase === FASE.DERROTA) iniciar(estado.lenguaje); }
 // CONTINUAR / JUGAR BONUS: el siguiente minijuego de AQUA BOMB, con la navegación que ya existe (minijuego.js).
 // Debajo queda la selección de lenguaje, así al salir del minijuego se puede volver a jugar BOMB DEFUSE.
 function irAlSiguienteMinijuego() {
+  if (estado.semilla !== null) return;   // en modo sala no hay bonus: se ve el ranking
   if (estado.fase !== FASE.VICTORIA && estado.fase !== FASE.DERROTA) return;
   cambiarFase(FASE.INICIO); ocultarResultado(); $("inicio").classList.remove("oculto");
   abrirMinijuego();
@@ -253,6 +263,7 @@ $("btnComo").onclick = () => { if (!estado.fin) alix(moduloActivo().regla.consej
 $("btnPista").onclick = () => {
   if (estado.fin) return;
   estado.pistasTotal++;                  // total de la partida (para el ranking)
+  avisarSala(false);
   alix(estado.pistas++ === 0 ? "Compara tu consigna con el ejemplo: ¿qué parte cambia?" : moduloActivo().regla.pista, "concentrada");
 };
 $("btnEjemplo").onclick = () => $("panelEjemplos").classList.toggle("plegado");
@@ -311,6 +322,7 @@ function ejecutarCodigo() {
   const r = compilar(editor.value, estado.lenguaje); estado.ultima = r;
   const fallo = e => {
     estado.errores++;                    // error de compilación o de ejecución
+    avisarSala(false);
     estado.errorLinea = e.linea; actualizarLineas();
     log("error", `línea ${e.linea} (${e.fase}): ${e.message}`);
     alix(e.fase === "ejecución" ? "El programa se detuvo mientras corría. Revisa el mensaje." : "Hay un detalle en la línea marcada. Compárala con la misma línea del ejemplo.", "alerta");
@@ -320,7 +332,7 @@ function ejecutarCodigo() {
   if (x.error) return fallo(x.error);
   log("info", "Salida: " + (x.salida.trim() || "(vacía)"));
   const v = verificar(p.m, x.salida, p.regla.esperado(p.datos));
-  if (!v.ok) { estado.errores++; log("error", `Se esperaba: ${v.esperado}. Tu programa mostró: ${v.obtenido}. Revisa la condición.`); return alix("Tu código funcionó, pero el resultado no coincide. Revisa la condición del if.", "alerta"); }
+  if (!v.ok) { estado.errores++; avisarSala(false); log("error", `Se esperaba: ${v.esperado}. Tu programa mostró: ${v.obtenido}. Revisa la condición.`); return alix("Tu código funcionó, pero el resultado no coincide. Revisa la condición del if.", "alerta"); }
   log("ok", `¡Módulo ${NOMBRE_MODULO[p.m]} aceptado!`);
   p.resuelto = true;
   if (estado.partida.every(m => m.resuelto)) { renderBomba(); return terminar(true); }   // terminar() envía el final

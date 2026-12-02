@@ -1,0 +1,158 @@
+/* ===== sala.css =====  PANTALLAS DEL MODO SALA (jugador) Y DEL PANEL DE ADMIN
+   Reutiliza la .tarjeta de madera y los colores de estilos.css (variables --madera, --rosa, etc.). */
+
+.veloSala { z-index: 20; background: rgba(0, 30, 70, .62); backdrop-filter: blur(2px); padding: 2vh 2vw; }
+.tarjetaSala {
+  max-width: min(760px, 94vw); max-height: 94vh; overflow: auto; padding: 26px 36px;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(255,255,255,.35) 0 6px, transparent 7px),
+    radial-gradient(circle at 88% 18%, rgba(255,255,255,.28) 0 4px, transparent 5px),
+    radial-gradient(circle at 92% 86%, rgba(255,255,255,.25) 0 8px, transparent 9px),
+    linear-gradient(#f8d58d, var(--madera));
+}
+.tarjetaSala h2 { font-size: clamp(26px, 4vh, 36px); }
+.tarjetaSala .secundario { background: #bfe6ff; border-color: var(--tinta); box-shadow: 0 4px 0 var(--tinta); color: var(--tinta); }
+.tarjetaSala button:disabled { filter: grayscale(.6) opacity(.6); cursor: wait; }
+.notaSala { margin: 6px 0; font-size: 15px; color: var(--tinta); }
+.notaSala:empty { display: none; }
+.avisoSala, .mensajeSala:not(:empty) {
+  margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; font-size: 15px;
+  background: #ffe0e0; color: #8a1c1c; border: 2px solid #c94b4b;
+}
+.mensajeSala[data-tipo="info"] { background: #dff1ff; color: var(--tinta); border-color: #5c8fc9; }
+
+/* ---------- elegir modo ---------- */
+.opcionesModo { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin: 14px 0 6px; }
+.tarjeta .botonModo {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; width: 230px; padding: 14px 12px 16px; margin: 0;
+  background: linear-gradient(#bfe9ff, #7fc8f2); border: 4px solid var(--azul-titulo); box-shadow: 0 6px 0 var(--azul-titulo);
+  color: var(--tinta); border-radius: 18px;
+}
+.tarjeta .botonModo:nth-child(2) { background: linear-gradient(#ffd6ef, var(--rosa)); border-color: #3b2a5a; box-shadow: 0 6px 0 #3b2a5a; }
+.botonModo img { width: 110px; height: 110px; object-fit: contain; filter: drop-shadow(0 4px 4px rgba(0,0,0,.25)); }
+.botonModo b { font: 400 26px var(--fuente-titulo); }
+.botonModo small { font: 700 14px var(--fuente); }
+.botonModo:hover { transform: translateY(-3px); }
+.botonModo:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--azul-titulo); }
+
+/* ---------- formulario ---------- */
+.camposSala { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.camposSala label { display: flex; flex-direction: column; text-align: left; gap: 4px; font-weight: 800; color: var(--azul-titulo); }
+.tarjetaSala input[type="text"], .tarjetaSala input:not([type]), .tarjetaSala input[type="email"],
+.tarjetaSala input[type="password"], .tarjetaSala select {
+  font: 700 18px var(--fuente); padding: 8px 12px; border-radius: 10px; border: 3px solid var(--madera-oscura);
+  background: #fffaf0; color: var(--tinta); min-width: 200px;
+}
+.tarjetaSala input:focus, .tarjetaSala select:focus { outline: 3px solid var(--info); outline-offset: 1px; }
+.campoCodigo { font-family: var(--fuente-digital) !important; letter-spacing: 6px; text-transform: uppercase; width: 200px; text-align: center; }
+.etiquetaSala { margin: 14px 0 6px; font-weight: 800; color: var(--azul-titulo); }
+.listaPersonajes { display: grid; grid-template-columns: repeat(3, minmax(96px, 1fr)); gap: 10px; }
+.personaje {
+  display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 14px; cursor: pointer;
+  background: rgba(255,255,255,.55); border: 3px solid transparent; transition: transform .12s, border-color .12s;
+  font-size: 13px; font-weight: 800; color: var(--tinta);
+}
+.personaje input { position: absolute; opacity: 0; pointer-events: none; }
+.personaje img { width: 72px; height: 72px; object-fit: contain; }
+.personaje:hover { transform: translateY(-2px); }
+.personaje:has(input:checked) { border-color: var(--azul-titulo); background: #bfe9ff; box-shadow: 0 0 0 3px #fff inset; }
+.personaje:has(input:focus-visible) { outline: 3px solid var(--info); }
+.botonesSala { margin-top: 14px; }
+
+/* ---------- sala de espera ---------- */
+.listaJugadores {
+  list-style: none; padding: 8px; margin: 10px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px;
+  max-height: 46vh; overflow: auto; background: rgba(31,45,77,.12); border-radius: 12px;
+}
+.listaJugadores li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.7); text-align: left; }
+.listaJugadores li.yo { background: #bfe9ff; outline: 2px solid var(--azul-titulo); }
+.listaJugadores em { font-size: 12px; color: var(--azul-titulo); }
+.iconoPersonaje { width: 40px; height: 40px; object-fit: contain; flex: none; }
+.nombreJugador { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.esperando { font: 400 20px var(--fuente-titulo); color: var(--azul-titulo); margin: 10px 0 0; }
+.puntos::after { content: ""; animation: puntosSala 1.4s steps(4) infinite; }
+@keyframes puntosSala { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+/* ---------- resultado y ranking ---------- */
+.puestoSala { font: 400 22px var(--fuente-titulo); color: var(--tinta); margin: 4px 0 10px; }
+.puestoSala b { font-size: 34px; color: #c2185b; }
+.puestoSala small { font: 700 14px var(--fuente); }
+.metricasSala { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+.metricasSala div { background: rgba(255,255,255,.65); border-radius: 12px; padding: 6px 12px; min-width: 92px; }
+.metricasSala small { display: block; font-size: 12px; color: var(--azul-titulo); }
+.metricasSala b { font: 700 20px var(--fuente-digital); color: var(--tinta); }
+.cajaTabla { max-height: 38vh; overflow: auto; border-radius: 12px; background: rgba(255,255,255,.5); }
+.tablaRanking { width: 100%; border-collapse: collapse; color: var(--tinta); font-size: 15px; }
+.tablaRanking th { position: sticky; top: 0; background: var(--azul-titulo); color: #fff; padding: 6px 8px; font-weight: 800; }
+.tablaRanking td { padding: 4px 8px; border-bottom: 1px solid rgba(31,45,77,.15); }
+.tablaRanking tr.yo td { background: #bfe9ff; font-weight: 800; }
+.celdaJugador { display: flex; align-items: center; gap: 8px; text-align: left; }
+.celdaJugador .iconoPersonaje { width: 32px; height: 32px; }
+
+/* En una partida de sala no se puede abrir el minijuego (pausa la bomba) ni salir a medias */
+body.modoSala #btnJuego, body.modoSala #btnCerrar { visibility: hidden; }
+
+/* ================= PANEL DEL PROFE (admin.html) ================= */
+body.admin { display: block; overflow: auto; min-height: 100%; padding-bottom: 30px; }
+.barraAdmin { display: flex; align-items: center; gap: 14px; padding: 10px 20px; background: rgba(0, 30, 70, .55); }
+.tituloAdmin { height: 54px; object-fit: cover; object-position: center; aspect-ratio: 2106 / 600; }
+.rotuloAdmin { font: 400 26px var(--fuente-titulo); color: #fff; text-shadow: 0 3px 0 var(--azul-titulo); }
+.usuarioAdmin { margin-left: auto; font-size: 14px; }
+.barraAdmin button, .tarjetaSala .peligro { font: 400 16px var(--fuente-titulo); }
+.tarjeta .peligro { background: var(--alerta); color: #fff; border-color: #6b1010; box-shadow: 0 4px 0 #6b1010; }
+#pantallaLogin { display: flex; justify-content: center; padding-top: 8vh; }
+#pantallaLogin.oculto { display: none; }
+.tarjetaLogin { width: 420px; }
+.camposSala.columna { flex-direction: column; align-items: stretch; }
+.avisoGrande { margin: 10vh auto; font-size: 18px; }
+#panelAdmin { display: flex; gap: 16px; padding: 16px; align-items: flex-start; }
+#panelAdmin.oculto { display: none; }
+.columnaAdmin { display: flex; flex-direction: column; gap: 16px; width: 330px; flex: none; }
+.columnaAdmin.ancha { flex: 1; width: auto; min-width: 0; }
+.cajaAdmin { max-width: none; max-height: none; min-width: 0; text-align: left; padding: 18px 22px; }
+.cajaAdmin h3 { font: 400 24px var(--fuente-titulo); color: var(--azul-titulo); margin: 6px 0 8px; }
+.cajaAdmin .tarjeta button, .cajaAdmin button { margin: 4px 6px 4px 0; }
+.listaSalas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; }
+.tarjeta .itemSala {
+  width: 100%; margin: 0; display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px;
+  background: rgba(255,255,255,.7); color: var(--tinta); border: 2px solid transparent; box-shadow: none; font: 700 14px var(--fuente);
+}
+.listaSalas li.actual .itemSala { border-color: var(--azul-titulo); background: #bfe9ff; }
+.itemSala span { flex: 1; min-width: 0; }
+.itemSala small { display: block; font-size: 12px; opacity: .8; }
+.codigoMini { font-family: var(--fuente-digital); letter-spacing: 2px; color: var(--azul-titulo); }
+.insignia { font-style: normal; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: #ddd; color: #333; white-space: nowrap; }
+.insignia.espera { background: #fff3b0; color: #6b5500; }
+.insignia.jugando { background: #b8f5d4; color: #0d5a32; }
+.insignia.cerrada { background: #d6d6e0; color: #444; }
+.vacio { opacity: .7; font-style: italic; padding: 6px; }
+.cabeceraSala { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.codigoGrande {
+  margin: 0; font: 700 clamp(54px, 9vw, 110px)/1 var(--fuente-digital); letter-spacing: .12em; color: var(--verde-digital);
+  background: #0b1a2e; padding: 12px 22px; border-radius: 16px; border: 5px solid var(--madera-oscura); text-shadow: 0 0 14px rgba(93,255,138,.6);
+}
+.datosSala h3 { margin: 0; }
+.listaJugadores li { position: relative; }
+.tarjeta .expulsar { margin: 0 0 0 auto; padding: 0 8px; font: 800 14px var(--fuente); background: transparent; color: #a33; border: 0; box-shadow: none; }
+.tarjeta .expulsar:hover { background: #ffd6d6; }
+.cajaTabla.alta { max-height: 60vh; }
+.tablaRanking tr.gano td { background: rgba(84, 214, 162, .18); }
+.barraModulos { display: inline-block; vertical-align: middle; width: 48px; height: 8px; margin-right: 6px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--acento) calc(var(--m) * 33.34%), rgba(31,45,77,.18) 0); }
+.barraPorcentaje { display: inline-block; vertical-align: middle; width: 60px; height: 8px; margin-right: 6px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--acento) var(--p), rgba(31,45,77,.18) 0); }
+/* Podio: 2.º, 1.º, 3.º */
+.podio { display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin: 14px 0; padding: 14px 10px 0;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255,255,255,.6), transparent 70%); border-radius: 16px; }
+.escalon { display: flex; flex-direction: column; align-items: center; width: 150px; text-align: center; color: var(--tinta); }
+.escalon img { width: 96px; height: 96px; object-fit: contain; filter: drop-shadow(0 4px 4px rgba(0,0,0,.3)); }
+.escalon.puesto1 img { width: 128px; height: 128px; }
+.escalon b { font-size: 17px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.escalon small { font-size: 13px; }
+.bloquePodio { width: 100%; margin-top: 6px; border-radius: 10px 10px 0 0; font: 400 40px var(--fuente-titulo); color: #fff;
+  display: flex; align-items: center; justify-content: center; text-shadow: 0 3px 0 rgba(0,0,0,.3); }
+.puesto1 .bloquePodio { height: 120px; background: linear-gradient(#ffe066, #e0a800); }
+.puesto2 .bloquePodio { height: 84px; background: linear-gradient(#e6edf5, #9fb0c4); }
+.puesto3 .bloquePodio { height: 60px; background: linear-gradient(#f2b27a, #b86b2c); }
+@media (max-width: 900px) { #panelAdmin { flex-direction: column; } .columnaAdmin { width: 100%; } }
+td:has(.barraModulos), td:has(.barraPorcentaje) { white-space: nowrap; }
