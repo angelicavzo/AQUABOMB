@@ -1,7 +1,23 @@
 // ===== reglas.js =====  REGLAS DEL JUEGO (separadas del compilador)
 // Para agregar una regla nueva: copia una, cambia id, consigna, esperado, ejemplo y trata.
 // "trata" = de qué se trata el ejemplo y en qué se diferencia del reto (sale como comentario arriba del ejemplo).
-const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+// Fuente de azar de los retos. Modo solo: Math.random(). Modo sala: generador con semilla,
+// para que todos los jugadores de la sala reciban exactamente la misma bomba.
+// (Las animaciones usan Math.random() directamente y no tocan esta fuente.)
+function mulberry32(semilla) {
+  let a = semilla >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+let fuenteAzar = Math.random;
+function usarSemilla(semilla) { fuenteAzar = mulberry32(semilla); }
+function usarAzar() { fuenteAzar = Math.random; }
+const rnd = (a, b) => Math.floor(fuenteAzar() * (b - a + 1)) + a;
 const elegir = arr => arr[rnd(0, arr.length - 1)];
 const COLORES = ["rojo", "azul", "verde", "amarillo"];
 const COLORES_CSS = { rojo: "#e53935", azul: "#1e88e5", verde: "#43a047", amarillo: "#fdd835" };

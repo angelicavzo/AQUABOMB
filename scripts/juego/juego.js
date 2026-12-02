@@ -10,7 +10,26 @@ const mmss = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s %
 
 // Estados de BOMB DEFUSE. Solo se pasa a VICTORIA o DERROTA desde EN_JUEGO, y una sola vez.
 const FASE = { INICIO: "inicio", EN_JUEGO: "en_juego", VICTORIA: "victoria", DERROTA: "derrota" };
-const estado = { fase: FASE.INICIO, lenguaje: null, partida: [], activo: 0, tModulo: 0, tTotal: 0, reloj: null, pistas: 0, ultima: null, errorLinea: null, fin: true };
+// semilla: null en modo solo; un número en modo sala (todos reciben la misma bomba).
+// errores y pistasTotal son de toda la partida (estado.pistas se reinicia en cada módulo).
+const estado = { fase: FASE.INICIO, lenguaje: null, partida: [], activo: 0, tModulo: 0, tTotal: 0, reloj: null, pistas: 0, ultima: null, errorLinea: null, fin: true,
+  semilla: null, errores: 0, pistasTotal: 0 };
+
+// Métricas de la partida actual (se envían a la sala y sirven para el ranking)
+function metricasPartida() {
+  return {
+    modulos: estado.partida.filter(p => p.resuelto).length,
+    errores: estado.errores,
+    pistas: estado.pistasTotal,
+    tiempoUsado: TIEMPO_TOTAL_SEGUNDOS - Math.max(0, estado.tTotal),
+    gano: estado.fase === FASE.VICTORIA,
+  };
+}
+// Avisa a la sala (scripts/sala/) si existe y la partida es de sala. En modo solo no hace nada.
+function avisarSala(final) {
+  if (estado.semilla === null || typeof enviarProgresoSala !== "function") return;
+  try { enviarProgresoSala(metricasPartida(), final); } catch (e) { console.warn("No se pudo avisar a la sala:", e); }
+}
 const editor = $("editor");
 
 function detenerReloj() { clearInterval(estado.reloj); estado.reloj = null; }
@@ -21,12 +40,18 @@ function cambiarFase(fase) {
 }
 
 // ---------- inicio y fin ----------
-function iniciar(lenguaje) {
+// semilla = null → modo solo (retos al azar). semilla = número → modo sala (misma bomba para todos).
+function iniciar(lenguaje, semilla = null) {
   detenerReloj();                        // nunca quedan dos relojes activos
   if (typeof cancelarCelebracion === "function") cancelarCelebracion();
   if (typeof cancelarDerrota === "function") cancelarDerrota();
   estado.lenguaje = lenguaje; estado.activo = 0; estado.pistas = 0; estado.ultima = null; estado.errorLinea = null;
+  estado.semilla = semilla; estado.errores = 0; estado.pistasTotal = 0;
+  if (semilla === null) usarAzar();
+  else { usarSemilla(semilla); reglasPrevias = []; }   // sin esto, quien jugó solo antes recibiría otras reglas
   cambiarFase(FASE.EN_JUEGO);
+  // Importante para el modo sala: todas las llamadas a rnd ocurren aquí, siempre en el mismo orden
+  // (Números, Cables, Serial; en cada uno primero la regla y luego los datos).
   estado.partida = MODULOS.map(m => {
     const regla = elegirRegla(m), datos = generarDatos(m, regla);
     return { m, regla, datos, resuelto: false, codigo: textoInicial(m, datos, lenguaje) };
@@ -57,6 +82,7 @@ function terminar(gano) {
   detenerReloj();
   cambiarFase(gano ? FASE.VICTORIA : FASE.DERROTA);
   renderRelojes();
+  avisarSala(true);                                                // resultado final (solo en modo sala)
   alix(gano ? "¡Lo lograste! Desactivaste los tres módulos." : "Esta vez no alcanzó el tiempo. Inténtalo de nuevo.", gano ? "alegre" : "alerta");
   // Victoria: primero la celebración (celebracion.js) y al final la pantalla ganaste_juego1.png
   if (gano && typeof celebrarVictoria === "function") return celebrarVictoria(() => mostrarResultado("pantallaVictoria"));
@@ -224,7 +250,11 @@ function cargarModulo() {
   renderBomba();
 }
 $("btnComo").onclick = () => { if (!estado.fin) alix(moduloActivo().regla.consejos.join(" "), "concentrada"); };
-$("btnPista").onclick = () => { if (!estado.fin) alix(estado.pistas++ === 0 ? "Compara tu consigna con el ejemplo: ¿qué parte cambia?" : moduloActivo().regla.pista, "concentrada"); };
+$("btnPista").onclick = () => {
+  if (estado.fin) return;
+  estado.pistasTotal++;                  // total de la partida (para el ranking)
+  alix(estado.pistas++ === 0 ? "Compara tu consigna con el ejemplo: ¿qué parte cambia?" : moduloActivo().regla.pista, "concentrada");
+};
 $("btnEjemplo").onclick = () => $("panelEjemplos").classList.toggle("plegado");
 
 // ---------- editor ----------
@@ -280,6 +310,7 @@ function ejecutarCodigo() {
   const p = moduloActivo(); p.codigo = editor.value;
   const r = compilar(editor.value, estado.lenguaje); estado.ultima = r;
   const fallo = e => {
+    estado.errores++;                    // error de compilación o de ejecución
     estado.errorLinea = e.linea; actualizarLineas();
     log("error", `línea ${e.linea} (${e.fase}): ${e.message}`);
     alix(e.fase === "ejecución" ? "El programa se detuvo mientras corría. Revisa el mensaje." : "Hay un detalle en la línea marcada. Compárala con la misma línea del ejemplo.", "alerta");
@@ -289,10 +320,11 @@ function ejecutarCodigo() {
   if (x.error) return fallo(x.error);
   log("info", "Salida: " + (x.salida.trim() || "(vacía)"));
   const v = verificar(p.m, x.salida, p.regla.esperado(p.datos));
-  if (!v.ok) { log("error", `Se esperaba: ${v.esperado}. Tu programa mostró: ${v.obtenido}. Revisa la condición.`); return alix("Tu código funcionó, pero el resultado no coincide. Revisa la condición del if.", "alerta"); }
+  if (!v.ok) { estado.errores++; log("error", `Se esperaba: ${v.esperado}. Tu programa mostró: ${v.obtenido}. Revisa la condición.`); return alix("Tu código funcionó, pero el resultado no coincide. Revisa la condición del if.", "alerta"); }
   log("ok", `¡Módulo ${NOMBRE_MODULO[p.m]} aceptado!`);
   p.resuelto = true;
-  if (estado.partida.every(m => m.resuelto)) { renderBomba(); return terminar(true); }
+  if (estado.partida.every(m => m.resuelto)) { renderBomba(); return terminar(true); }   // terminar() envía el final
+  avisarSala(false);                     // progreso: un módulo más resuelto
   estado.activo = estado.partida.findIndex(m => !m.resuelto);
   estado.tModulo = TIEMPO_MODULO_SEGUNDOS;
   cargarModulo();
