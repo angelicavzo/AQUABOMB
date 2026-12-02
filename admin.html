@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>AQUA BOMB · Panel del profe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="sala.css">
+</head>
+<body class="admin">
+
+  <header class="barraAdmin">
+    <img src="assets/titulo.png" alt="AQUA BOMB" class="tituloAdmin">
+    <span class="rotuloAdmin">Panel del profe</span>
+    <span id="usuarioAdmin" class="usuarioAdmin"></span>
+    <button id="btnCerrarSesion" class="oculto">Cerrar sesión</button>
+  </header>
+
+  <!-- ================= INICIO DE SESIÓN ================= -->
+  <section id="pantallaLogin" class="oculto">
+    <form id="formLogin" class="tarjeta tarjetaSala tarjetaLogin">
+      <h2>Entrar como admin</h2>
+      <div class="camposSala columna">
+        <label>Correo<input id="correoAdmin" type="email" autocomplete="username" required></label>
+        <label>Contraseña<input id="claveAdmin" type="password" autocomplete="current-password" required></label>
+      </div>
+      <p id="mensajeLogin" class="mensajeSala"></p>
+      <div class="botonesSala"><button type="submit" id="btnEntrarAdmin">Entrar</button></div>
+    </form>
+  </section>
+
+  <p id="avisoAdmin" class="tarjeta tarjetaSala avisoGrande oculto"></p>
+
+  <!-- ================= PANEL ================= -->
+  <main id="panelAdmin" class="oculto">
+
+    <div class="columnaAdmin">
+      <section class="tarjeta tarjetaSala cajaAdmin">
+        <h3>Crear sala</h3>
+        <form id="formCrear" class="camposSala columna">
+          <label>Nombre del grupo<input id="grupoNuevo" maxlength="60" placeholder="Grupo 1 - Ing. Sistemas" required></label>
+          <label>Lenguaje
+            <select id="lenguajeNuevo"><option value="python">Python</option><option value="c">C</option></select>
+          </label>
+          <button type="submit" id="btnCrearSala">Crear sala</button>
+        </form>
+        <p id="mensajeCrear" class="mensajeSala"></p>
+      </section>
+
+      <section class="tarjeta tarjetaSala cajaAdmin">
+        <h3>Salas</h3>
+        <ul id="listaSalas" class="listaSalas"></ul>
+      </section>
+    </div>
+
+    <div class="columnaAdmin ancha">
+      <section id="vistaSala" class="tarjeta tarjetaSala cajaAdmin oculto">
+        <div class="cabeceraSala">
+          <div>
+            <p class="notaSala">Código de la sala</p>
+            <p id="codigoGrande" class="codigoGrande"></p>
+          </div>
+          <div class="datosSala">
+            <h3 id="grupoSala"></h3>
+            <p class="notaSala"><span id="lenguajeSala"></span> · <span id="estadoSala" class="insignia"></span></p>
+            <p class="notaSala">Entra en <b id="urlJuego"></b>, toca PLAY → <b>Entrar a sala</b></p>
+          </div>
+        </div>
+        <div class="botonesSala">
+          <button id="btnIniciar">▶ Iniciar partida</button>
+          <button id="btnPodio" class="secundario">🏆 Ver podio</button>
+          <button id="btnCerrarSala" class="peligro">Cerrar sala</button>
+        </div>
+
+        <div id="podio" class="podio oculto"></div>
+
+        <h3>Jugadores (<span id="cuantosJugadores">0</span>)</h3>
+        <ul id="jugadoresSala" class="listaJugadores"></ul>
+
+        <h3>Ranking en vivo</h3>
+        <p class="notaSala">Tiempo final = tiempo usado + <span id="textoPenalizacion"></span>.
+          Orden: más módulos, luego menor tiempo final, luego quien terminó primero.</p>
+        <div class="cajaTabla alta">
+          <table class="tablaRanking">
+            <thead><tr><th>#</th><th>Jugador</th><th>Módulos</th><th>Errores</th><th>Pistas</th><th>Tiempo usado</th><th>Tiempo final</th><th>Estado</th></tr></thead>
+            <tbody id="rankingSala"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tarjeta tarjetaSala cajaAdmin">
+        <h3>Comparar grupos</h3>
+        <div class="cajaTabla">
+          <table class="tablaRanking">
+            <thead><tr><th>Grupo</th><th>Código</th><th>Jugadores</th><th>Desactivaron</th><th>Mejor jugador</th><th>Prom. módulos</th><th>Prom. tiempo final (ganadores)</th></tr></thead>
+            <tbody id="tablaGrupos"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
+  <script src="scripts/sala/firebase-config.js"></script>
+  <script src="scripts/sala/conexion.js"></script>
+  <script src="scripts/sala/personajes.js"></script>
+  <script src="scripts/sala/ranking.js"></script>
+  <script src="scripts/sala/admin.js"></script>
+</body>
+</html>
