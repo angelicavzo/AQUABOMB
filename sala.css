@@ -57,6 +57,12 @@
 .personaje:hover { transform: translateY(-2px); }
 .personaje:has(input:checked) { border-color: var(--azul-titulo); background: #bfe9ff; box-shadow: 0 0 0 3px #fff inset; }
 .personaje:has(input:focus-visible) { outline: 3px solid var(--info); }
+/* Selector pequeño de la sala de espera: los 6 personajes en una fila */
+.listaPersonajes.mini { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+.listaPersonajes.mini .personaje { padding: 4px 2px; }
+.listaPersonajes.mini .personaje img { width: 46px; height: 46px; }
+.listaPersonajes.mini .personaje span { font-size: 11px; }
+@media (max-width: 520px) { .listaPersonajes.mini { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .botonesSala { margin-top: 14px; }
 
 /* ---------- sala de espera ---------- */
@@ -201,3 +207,60 @@ td:has(.barraModulos), td:has(.barraPorcentaje) { white-space: nowrap; }
   .metricasSala b { font-size: 17px; }
   .puestoSala { font-size: 19px; }
 }
+
+/* ===== Presentación del podio (scripts/sala/presentacion.js): pantalla completa para proyectar ===== */
+body.presentando { overflow: hidden; }
+#presentacion {
+  position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; overflow: hidden;
+  padding: 2vh 2vw 1.5vh; color: #fff; text-align: center;
+  background: linear-gradient(rgba(4, 26, 64, .82), rgba(4, 40, 90, .9)), var(--img-fondo) center / cover no-repeat;
+}
+#presentacion.oculto { display: none; }
+#presentacion .luces { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 30% 70% at 50% 0%, rgba(255,255,220,.22), transparent 70%),
+              radial-gradient(ellipse 22% 60% at 18% 0%, rgba(160,220,255,.16), transparent 70%),
+              radial-gradient(ellipse 22% 60% at 82% 0%, rgba(160,220,255,.16), transparent 70%); }
+.presTitulo small { font: 400 clamp(16px, 2.2vh, 26px) var(--fuente-titulo); letter-spacing: 4px; color: #bfe6ff; text-transform: uppercase; }
+.presTitulo h1 { margin: 0; font: 400 clamp(30px, 6vh, 68px) var(--fuente-titulo); color: #ffe066;
+  -webkit-text-stroke: 2px #062980; paint-order: stroke fill; text-shadow: 0 4px 0 #062980; }
+.presAnuncio { min-height: 1.3em; margin: 1vh 0 0; font: 400 clamp(22px, 4.4vh, 50px) var(--fuente-titulo); text-shadow: 0 3px 0 rgba(0,0,0,.4); }
+.presAnuncio b { color: #ffe066; }
+.presEscenario { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 2vw; width: min(96vw, 1200px); min-height: 0; }
+.presColumna { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 30%; height: 100%; }
+.presColumna.vacia { visibility: hidden; }
+.presFicha { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; }
+.presFoto { position: relative; width: clamp(90px, 20vh, 240px); aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.25), rgba(255,255,255,.05) 70%); }
+.puesto1 .presFoto { width: clamp(110px, 27vh, 320px); }
+.presFoto img { width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 6px 6px rgba(0,0,0,.45)); }
+.presFoto img:not([src]) { display: none; }
+.presFoto .interrogacion { position: absolute; font: 400 clamp(60px, 14vh, 170px) var(--fuente-titulo); color: rgba(255,255,255,.35); }
+.presColumna:not(.revelada):not(.suspenso) .presFoto img { display: none; }
+.presColumna.suspenso .interrogacion, .presColumna.revelada .interrogacion { display: none; }
+.presColumna.suspenso .presFoto img { filter: brightness(0) drop-shadow(0 0 10px rgba(255,255,255,.7)); }   /* silueta */
+.presColumna.suspenso .presNombre { opacity: .55; filter: blur(3px); }
+.presColumna.suspenso .presFoto { animation: temblor .12s infinite; }
+.presNombre { max-width: 100%; margin-top: .6vh; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 1.2em;
+  font: 400 clamp(20px, 4vh, 46px) var(--fuente-titulo); text-shadow: 0 3px 0 rgba(0,0,0,.45); }
+.presDatos { min-height: 1.2em; font-size: clamp(14px, 2.2vh, 24px); font-weight: 800; color: #d8f1ff; }
+.presColumna.revelada .presFicha { animation: aparecer .7s cubic-bezier(.2, 1.6, .4, 1); }
+.puesto1.revelada .presFoto { box-shadow: 0 0 60px 10px rgba(255, 224, 102, .55); }
+.presBloque { width: 100%; margin-top: 1vh; display: flex; align-items: center; justify-content: center; border-radius: 14px 14px 0 0;
+  font: 400 clamp(40px, 9vh, 110px) var(--fuente-titulo); color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.3); box-shadow: inset 0 -10px 0 rgba(0,0,0,.15); }
+.puesto1 .presBloque { height: 26vh; background: linear-gradient(#ffe066, #e0a800); }
+.puesto2 .presBloque { height: 18vh; background: linear-gradient(#e6edf5, #9fb0c4); }
+.puesto3 .presBloque { height: 12vh; background: linear-gradient(#f2b27a, #b86b2c); }
+.presBotones { display: flex; gap: 14px; margin-top: 1.5vh; }
+.presBotones button { font: 400 clamp(16px, 2.4vh, 26px) var(--fuente-titulo); padding: .5em 1.2em; border-radius: 14px;
+  background: #f7c948; color: #3b2a14; border: 3px solid #3b2a14; box-shadow: 0 4px 0 #3b2a14; }
+.presBotones button.secundario { background: #bfe6ff; }
+.presBotones button:disabled { opacity: .45; cursor: default; }
+.presTabla { position: absolute; inset: 16vh 6vw 12vh; overflow: auto; padding: 16px; border-radius: 18px; background: rgba(255,255,255,.95); color: var(--tinta); font-size: clamp(14px, 2.2vh, 22px); }
+.presTabla.oculto { display: none; }
+.presTabla .tablaRanking { width: 100%; }
+.presConfeti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.presConfeti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: caerConfeti linear forwards; }
+@keyframes caerConfeti { to { transform: translateY(110vh) rotate(var(--giro)); } }
+@keyframes aparecer { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes temblor { 0% { transform: translate(0, 0); } 50% { transform: translate(2px, -2px); } 100% { transform: translate(-2px, 1px); } }
+@media (max-width: 700px) { .presEscenario { gap: 6px; } .presColumna { width: 33%; } }

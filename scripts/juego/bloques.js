@@ -4,6 +4,9 @@
 //   del módulo que se está resolviendo y no la solución de otro.
 // - Lo que va entre « » es un espacio para completar: al insertar el bloque queda
 //   seleccionado para que la persona escriba encima.
+// - "¦" marca dónde queda el cursor después de insertar (si no hay espacio « » para completar).
+// - Al insertar, cada línea nueva conserva la sangría de la línea donde está el cursor
+//   (así un if dentro de un for queda bien sangrado).
 // - "soloEn" limita el bloque a ciertos módulos.
 // - "ayuda" es lo que aparece al pasar el mouse: solo dice para qué sirve.
 const BLOQUES = {
@@ -22,11 +25,11 @@ const BLOQUES = {
       ayuda: "Ordena los elementos de la lista." },
   ],
   c: [
-    { nombre: "for", codigo: "for (int i = 0; i < total; i++) {\n    \n}",
+    { nombre: "for", codigo: "for (int i = 0; i < total; i++) {\n    ¦\n}",
       ayuda: "Repite el código de adentro usando un contador, una vez por cada elemento." },
     { nombre: "if", codigo: "if («condicion») {\n    \n}",
       ayuda: "Ejecuta el código de adentro solo si la condición es verdadera." },
-    { nombre: "else", codigo: "else {\n    \n}",
+    { nombre: "else", codigo: "else {\n    ¦\n}",
       ayuda: "Va después de un if: ejecuta el código cuando la condición no se cumple." },
     { nombre: "printf",
       codigo: { numeros: "printf(\"%d \", numeros[i]);", cables: "printf(\"%d \", codigos[i]);", serial: "printf(\"%c\", serial[i]);" },

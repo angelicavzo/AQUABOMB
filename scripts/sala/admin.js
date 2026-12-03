@@ -119,6 +119,7 @@
     $("btnCerrarSala").classList.toggle("oculto", s.estado === "cerrada");
     $("btnPodio").textContent = podioVisible ? "Ocultar podio" : "🏆 Ver podio";
     $("btnPodio").classList.toggle("oculto", s.estado === "espera");
+    $("btnPresentar").classList.toggle("oculto", s.estado === "espera" || !s.jugadores);
 
     // Jugadores (con opción de expulsar mientras la sala no esté cerrada)
     $("cuantosJugadores").textContent = ranking.length;
@@ -170,6 +171,15 @@
     try { await Conexion.iniciarSala(actual); } catch (e) { alert("No se pudo iniciar: " + e.message); }
   };
   $("btnPodio").onclick = () => { podioVisible = !podioVisible; pintarSala(); };
+  // Podio con suspenso en pantalla completa, para proyectar en el salón
+  $("btnPresentar").onclick = () => {
+    const s = salas[actual]; if (!s) return;
+    const ranking = ordenarRanking(s.jugadores);
+    if (!ranking.length) return;
+    const faltan = ranking.filter(j => j.estado !== "termino").length;
+    if (faltan && !confirm(`Todavía ${faltan === 1 ? "falta 1 jugador" : `faltan ${faltan} jugadores`} por terminar. ¿Presentar el podio igual?`)) return;
+    Presentacion.abrir(s.grupo, ranking);
+  };
   $("btnCerrarSala").onclick = async () => {
     const s = salas[actual]; if (!s) return;
     const faltan = Object.values(s.jugadores || {}).filter(j => j.estado !== "termino").length;

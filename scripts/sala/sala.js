@@ -143,7 +143,27 @@
     $("esperaCuantos").textContent = jugadores.length;
     $("esperaJugadores").innerHTML = jugadores.map(([id, j]) =>
       `<li class="${id === sesion.uid ? "yo" : ""}">${filaJugador(j, id === sesion.uid ? ' <em>(tú)</em>' : "")}</li>`).join("");
+    pintarSelectorEspera((sala.jugadores[sesion.uid] || {}).personaje);
     mostrar("salaEspera");
+  }
+  // Selector de personaje en la sala de espera: se puede cambiar hasta que el profe inicie
+  function pintarSelectorEspera(elegido) {
+    const caja = $("esperaPersonajes");
+    if (!caja.children.length) {
+      caja.innerHTML = PERSONAJES.map(p => `
+        <label class="personaje" title="${escapar(p.nombre)}">
+          <input type="radio" name="personajeEspera" value="${p.id}">
+          <img src="${p.imagen}" alt=""><span>${escapar(p.nombre)}</span>
+        </label>`).join("");
+      caja.addEventListener("change", e => cambiarPersonaje(e.target.value));
+    }
+    caja.querySelectorAll("input").forEach(i => { i.checked = i.value === elegido; });
+  }
+  async function cambiarPersonaje(personaje) {
+    if (!sesion || sesion.fase !== "espera" || !PERSONAJES.some(p => p.id === personaje)) return;
+    guardar(CLAVE_PERFIL, { ...(cargar(CLAVE_PERFIL) || {}), personaje });
+    try { await Conexion.actualizarJugador(sesion.codigo, sesion.uid, { personaje }); }
+    catch (e) { console.warn("No se pudo cambiar el personaje:", e); }
   }
   $("btnSalirSala").onclick = async () => {
     if (!sesion) return mostrarModo();

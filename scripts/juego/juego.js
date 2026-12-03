@@ -291,20 +291,26 @@ function renderBloques() {
     const d = document.createElement("div");
     d.className = "bloque"; d.textContent = b.nombre; d.draggable = true;
     if (b.ayuda) { d.dataset.ayuda = b.ayuda + "\n(Haz clic o arrástralo al editor)"; d.setAttribute("aria-label", b.ayuda); }
-    d.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", codigo.replace(/[«»]/g, "")));
+    d.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", codigo.replace(/[«»¦]/g, "")));
     d.addEventListener("click", () => insertarBloque(codigo));
     $("bloques").appendChild(d);
   });
 }
-// Inserta el bloque donde está el cursor. Si tiene un espacio «para completar», lo deja seleccionado.
+// Inserta el bloque donde está el cursor, con la sangría de esa línea (un if dentro de un for queda
+// bien sangrado). Si tiene un espacio «para completar», lo deja seleccionado; si no, el cursor va a "¦".
 function insertarBloque(codigo) {
   if (estado.fin) return;                // en victoria/derrota el módulo ya no se puede tocar
   const inicio = editor.selectionStart;
-  const a = codigo.indexOf("«"), b = codigo.indexOf("»");
-  const limpio = codigo.replace(/[«»]/g, "");
+  const lineaActual = editor.value.slice(editor.value.lastIndexOf("\n", inicio - 1) + 1, inicio);
+  const sangria = lineaActual.match(/^[ \t]*/)[0];
+  const marcas = {}; let limpio = "";
+  for (const c of codigo.replace(/\n/g, "\n" + sangria)) {
+    if ("«»¦".includes(c)) marcas[c] = limpio.length; else limpio += c;
+  }
   editor.setRangeText(limpio, inicio, editor.selectionEnd, "end");
   editor.focus();
-  if (a >= 0 && b > a) editor.setSelectionRange(inicio + a, inicio + b - 1);
+  if (marcas["«"] !== undefined && marcas["»"] > marcas["«"]) editor.setSelectionRange(inicio + marcas["«"], inicio + marcas["»"]);
+  else if (marcas["¦"] !== undefined) editor.setSelectionRange(inicio + marcas["¦"], inicio + marcas["¦"]);
   editor.dispatchEvent(new Event("input"));
 }
 
