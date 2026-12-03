@@ -16,15 +16,15 @@
   let sesion = null;
   const PANTALLAS = ["modoJuego", "entrarSala", "salaEspera", "resultadoSala"];
   function mostrar(id) { PANTALLAS.forEach(p => $(p).classList.toggle("oculto", p !== id)); }
-  function avisar(texto) { $("avisoSala").textContent = texto; $("avisoSala").classList.toggle("oculto", !texto); }
+  function avisar(texto, tipo = "error") { $("avisoSala").textContent = texto; $("avisoSala").dataset.tipo = tipo; $("avisoSala").classList.toggle("oculto", !texto); }
 
   // ---------- 1. Elegir modo (aparece después del PLAY) ----------
-  function mostrarModo(aviso = "") {
+  function mostrarModo(aviso = "", tipo = "error") {
     const mejor = cargar(CLAVE_MEJOR);
     $("mejorMarca").textContent = mejor
       ? `Tu mejor marca jugando solo: ${mejor.modulos}/3 módulos · tiempo final ${formatoTiempo(mejor.tiempoFinal)}`
       : "";
-    avisar(aviso);
+    avisar(aviso, tipo);
     mostrar("modoJuego");
   }
   const btnPlay = $("btnPlaySplash");
@@ -35,6 +35,7 @@
     if (!Conexion.iniciar()) return avisar("El modo sala no está disponible: revisa la conexión a internet (o falta configurar Firebase). Puedes jugar solo.");
     const perfil = cargar(CLAVE_PERFIL) || {};
     $("nombreJugador").value = perfil.nombre || "";
+    $("codigoSala").value = (cargar(CLAVE_SESION) || {}).codigo || "";   // si no pudo reconectarse, ya viene escrito
     pintarPersonajes(perfil.personaje);
     mensaje("");
     mostrar("entrarSala");
@@ -253,13 +254,17 @@
     try {
       const usuario = await Conexion.esperarSesion();
       if (!usuario || usuario.uid !== guardada.id) return borrar(CLAVE_SESION);
+      // Mientras se lee la sala, el jugador ve que se está reconectando (no el splash quieto)
+      $("pantallaInicio") && $("pantallaInicio").classList.add("splashOculto");
+      mostrarModo(`Volviendo a tu sala ${guardada.codigo}…`, "info");
       const sala = await Conexion.leerSala(guardada.codigo);
       const yo = sala && sala.jugadores && sala.jugadores[usuario.uid];
-      if (!yo || (sala.estado === "cerrada" && yo.estado !== "termino")) return borrar(CLAVE_SESION);
-      $("pantallaInicio") && $("pantallaInicio").classList.add("splashOculto");
+      if (!yo || (sala.estado === "cerrada" && yo.estado !== "termino")) { borrar(CLAVE_SESION); return mostrarModo(); }
       abrirSesion(guardada.codigo, usuario.uid);
     } catch (e) {
       console.warn("No se pudo reconectar a la sala:", e);
+      // Se deja guardada la sesión: con "Entrar a sala" y el mismo código vuelve a su lugar
+      mostrarModo(`No se pudo reconectar a la sala ${guardada.codigo}. Revisa tu internet y entra de nuevo con el mismo código.`);
     }
   })();
 })();

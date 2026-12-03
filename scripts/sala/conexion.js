@@ -48,7 +48,21 @@ const Conexion = (() => {
     const r = await auth.signInAnonymously();
     return r.user.uid;
   }
-  const leerSala = codigo => leer("salas/" + codigo);
+  // A veces la primera conexión con Firebase se queda colgada varios segundos: si una lectura tarda
+  // más de LIMITE_MS, se reinicia la conexión y se intenta otra vez.
+  const LIMITE_MS = 8000, INTENTOS = 4;
+  async function conPaciencia(tarea) {
+    for (let intento = 1; ; intento++) {
+      let reloj;
+      const limite = new Promise((_, rechazar) => { reloj = setTimeout(() => rechazar(new Error("tiempo agotado")), LIMITE_MS); });
+      try { return await Promise.race([tarea(), limite]); }
+      catch (e) {
+        if (e.message !== "tiempo agotado" || intento >= INTENTOS) throw e;
+        db.goOffline(); db.goOnline();
+      } finally { clearTimeout(reloj); }
+    }
+  }
+  const leerSala = codigo => conPaciencia(() => leer("salas/" + codigo));
   const unirseSala = (codigo, uid, nombre, personaje) => ref(`salas/${codigo}/jugadores/${uid}`).set({
     nombre, personaje, estado: "esperando", modulos: 0, errores: 0, pistas: 0,
     tiempoUsado: 0, tiempoFinal: 0, gano: false, terminoEn: null, unido: MARCA_SERVIDOR(),

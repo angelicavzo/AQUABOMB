@@ -156,3 +156,4 @@ body.admin { display: block; overflow: auto; min-height: 100%; padding-bottom: 3
 .puesto3 .bloquePodio { height: 60px; background: linear-gradient(#f2b27a, #b86b2c); }
 @media (max-width: 900px) { #panelAdmin { flex-direction: column; } .columnaAdmin { width: 100%; } }
 td:has(.barraModulos), td:has(.barraPorcentaje) { white-space: nowrap; }
+.avisoSala[data-tipo="info"] { background: #dff1ff; color: var(--tinta); border-color: #5c8fc9; }
