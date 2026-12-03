@@ -400,7 +400,8 @@ button:hover { filter: brightness(1.1); }
 #cajaJuego { position: relative; text-align: center; }
 #lienzoJuego { width: min(96vw, calc(86vh * 1.6)); height: auto; border: 6px solid #f7c948; border-radius: 14px; background: #1a0f33; }
 #btnSalirJuego {
-  position: absolute; right: 14px; bottom: 54px; padding: 6px 20px 7px;
+  /* justo encima del cuadro "TU HAMBURGUESA" (y = 190 de 960 de ancho del lienzo), para no taparlo */
+  position: absolute; right: 18px; top: calc(6px + min(96vw, calc(86vh * 1.6)) * 190 / 960); padding: 6px 20px 7px;
   font: 400 20px var(--fuente-titulo); letter-spacing: 1px; color: #fff;
   background: linear-gradient(#ffb3e0, var(--rosa) 45%, #e86fb8); border: 4px solid #3b2a5a; border-radius: 999px;
   box-shadow: 0 4px 0 #3b2a5a, inset 0 3px 0 rgba(255,255,255,.45);
