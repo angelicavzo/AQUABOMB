@@ -159,3 +159,45 @@ td:has(.barraModulos), td:has(.barraPorcentaje) { white-space: nowrap; }
 .avisoSala[data-tipo="info"] { background: #dff1ff; color: var(--tinta); border-color: #5c8fc9; }
 .volverJuego { font: 400 16px var(--fuente-titulo); color: var(--tinta); background: #bfe6ff; padding: 6px 14px; border-radius: 10px; text-decoration: none; box-shadow: 0 3px 0 var(--tinta); }
 .volverJuego:hover { filter: brightness(1.08); }
+
+/* Botón para borrar un grupo en "Comparar grupos" */
+.tarjeta .borrarSala { margin: 0; padding: 3px 10px; font: 800 13px var(--fuente); background: #ffe0e0; color: #8a1c1c; border: 2px solid #c94b4b; box-shadow: none; white-space: nowrap; }
+.tarjeta .borrarSala:hover { background: #ffc9c9; }
+
+/* ---------- panel del profe en celular y tablet ---------- */
+@media (max-width: 900px) {
+  .barraAdmin { flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px; }
+  .tituloAdmin { height: 40px; }
+  .rotuloAdmin { font-size: 20px; }
+  .usuarioAdmin { margin-left: 0; order: 5; width: 100%; font-size: 13px; }
+  #panelAdmin { padding: 10px; gap: 12px; align-items: stretch; }   /* cada caja del ancho de la pantalla */
+  .columnaAdmin, .columnaAdmin.ancha { width: 100%; min-width: 0; }
+  .cajaTabla { max-width: 100%; overflow: auto; }
+  .tablaRanking th, .tablaRanking td { white-space: nowrap; }
+  .cajaAdmin { padding: 14px; }
+  .cabeceraSala { gap: 12px; }
+  .codigoGrande { font-size: clamp(44px, 15vw, 90px); padding: 8px 14px; }
+  .tablaRanking { font-size: 13px; }
+  .tablaRanking th, .tablaRanking td { padding: 4px 6px; }
+  .escalon { width: 31%; }
+  .escalon img { width: 64px; height: 64px; }
+  .escalon.puesto1 img { width: 84px; height: 84px; }
+  .escalon b { font-size: 14px; }
+  .bloquePodio { font-size: 30px; }
+  .puesto1 .bloquePodio { height: 90px; } .puesto2 .bloquePodio { height: 64px; } .puesto3 .bloquePodio { height: 46px; }
+  .tarjetaLogin { width: min(420px, 94vw); }
+  #pantallaLogin { padding: 4vh 10px 0; }
+  .cajaTabla { -webkit-overflow-scrolling: touch; }
+}
+@media (max-width: 520px) {
+  .tarjetaSala { padding: 18px 14px; }
+  .tarjeta .botonModo { width: 100%; flex-direction: row; gap: 12px; text-align: left; padding: 10px 14px; }
+  .botonModo img { width: 64px; height: 64px; }
+  .botonModo b { font-size: 22px; }
+  .camposSala label, .camposSala input, .campoCodigo { width: 100%; min-width: 0 !important; }
+  .listaPersonajes { gap: 6px; }
+  .personaje img { width: 56px; height: 56px; }
+  .metricasSala div { min-width: 76px; padding: 4px 8px; }
+  .metricasSala b { font-size: 17px; }
+  .puestoSala { font-size: 19px; }
+}

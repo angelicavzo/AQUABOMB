@@ -193,6 +193,20 @@
         <td>${r.mejor ? `<span class="celdaJugador">${filaJugador(r.mejor)}</span>` : "—"}</td>
         <td>${r.promedioModulos === null ? "—" : r.promedioModulos.toFixed(1)}</td>
         <td>${r.promedioTiempoGanadores === null ? "—" : formatoTiempo(r.promedioTiempoGanadores)}</td>
-      </tr>`).join("") || "<tr><td colspan='7' class='vacio'>Sin salas.</td></tr>";
+        <td><button class="borrarSala" data-borrar="${r.codigo}" title="Borrar ${escapar(r.grupo)}">🗑 Borrar</button></td>
+      </tr>`).join("") || "<tr><td colspan='8' class='vacio'>Sin salas.</td></tr>";
+    $("tablaGrupos").querySelectorAll("[data-borrar]").forEach(b => b.onclick = () => borrarSala(b.dataset.borrar));
+  }
+
+  // Borra la sala completa (con sus jugadores). Si había jugadores conectados, ven "La sala ya no existe".
+  async function borrarSala(codigo) {
+    const s = salas[codigo]; if (!s) return;
+    const n = Object.keys(s.jugadores || {}).length;
+    const aviso = s.estado === "jugando" ? "\nOjo: esta sala está JUGANDO ahora mismo." : "";
+    if (!confirm(`¿Borrar el grupo "${s.grupo}" (sala ${codigo}) con sus ${n} jugadores?${aviso}\nDesaparece también de Comparar grupos y no se puede deshacer.`)) return;
+    try {
+      await Conexion.borrarSala(codigo);
+      if (actual === codigo) { actual = null; history.replaceState(null, "", location.pathname); }
+    } catch (e) { alert("No se pudo borrar: " + e.message); }
   }
 })();

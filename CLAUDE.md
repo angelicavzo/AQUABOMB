@@ -15,6 +15,8 @@ El núcleo es un compilador propio escrito en JavaScript que corre en el navegad
 - `index.html`: carga todos los scripts con `<script>` clásicos (sin módulos ni bundler). Al final tiene un script inline que controla la música.
 - `play.js` / `play.css`: pantalla de inicio (splash) con botón PLAY.
 - `estilos.css`: estilos generales.
+- `sala.css`: pantallas del modo sala y del panel del profe. `responsive.css`: celular y tablet (una columna con scroll si el ancho es ≤ 900 px o el alto ≤ 560 px); va siempre de último. `scripts/juego/tactil.js`: botones táctiles del minijuego (simulan las teclas).
+- `scripts/sala/` y `admin.html`: modo sala y panel del profe (ver abajo). Admins actuales en `admins/`: Angélica, su compañera y leidy200677@gmail.com.
 - `scripts/compilador/`: `errores.js`, `lexer.js`, `parser.js`, `semantico.js`, `generador.js`, `vm.js`, `compilador.js` (función `compilar(codigo, lenguaje)`) y `correr(r)` en la VM.
 - `scripts/juego/`:
   - `juego.js`: flujo de la partida (estado, fases INICIO / EN_JUEGO / VICTORIA / DERROTA, relojes, `iniciar(lenguaje)`, `terminar(gano)`, `ejecutarCodigo()`, botones).

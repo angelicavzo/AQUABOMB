@@ -99,11 +99,12 @@ const Conexion = (() => {
   const iniciarSala = codigo => ref("salas/" + codigo).update({ estado: "jugando", inicio: MARCA_SERVIDOR() });
   const cerrarSala = codigo => ref("salas/" + codigo).update({ estado: "cerrada" });
   const expulsarJugador = (codigo, uid) => ref("salas/" + codigo).update({ [`jugadores/${uid}`]: null, [`expulsados/${uid}`]: true });
+  const borrarSala = codigo => ref("salas/" + codigo).remove();   // borra la sala con todos sus jugadores
 
   return {
     disponible, iniciar, ahora, MARCA_SERVIDOR, ALFABETO,
     entrarAnonimo, leerSala, unirseSala, actualizarJugador, salirDeSala, escucharSala,
     usuarioActual, esperarSesion, entrarAdmin, cerrarSesion, esAdmin, escucharSalas,
-    crearSala, iniciarSala, cerrarSala, expulsarJugador,
+    crearSala, iniciarSala, cerrarSala, expulsarJugador, borrarSala,
   };
 })();

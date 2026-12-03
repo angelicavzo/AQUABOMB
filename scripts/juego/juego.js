@@ -106,7 +106,10 @@ function terminar(gano) {
 function ajustarZonas(pantalla) {
   const img = pantalla.querySelector("img");
   const [anchoOriginal, altoOriginal] = img.dataset.original.split(" ").map(Number);
-  const escala = Math.max(img.clientWidth / anchoOriginal, img.clientHeight / altoOriginal);
+  // cover (computador): la imagen llena y se recorta → Math.max. contain (celular en vertical, responsive.css):
+  // se ve completa con franjas → Math.min.
+  const completa = getComputedStyle(img).objectFit === "contain";
+  const escala = (completa ? Math.min : Math.max)(img.clientWidth / anchoOriginal, img.clientHeight / altoOriginal);
   const anchoRenderizado = anchoOriginal * escala, altoRenderizado = altoOriginal * escala;
   const factorX = anchoRenderizado / anchoOriginal, factorY = altoRenderizado / altoOriginal;
   const desplX = (img.clientWidth - anchoRenderizado) / 2, desplY = (img.clientHeight - altoRenderizado) / 2;

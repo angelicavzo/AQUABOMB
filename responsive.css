@@ -1,0 +1,146 @@
+/* ===== responsive.css =====  CELULAR, TABLET Y PANTALLAS BAJAS
+   En computador (y tablet horizontal) no cambia nada: todo sigue en estilos.css.
+   En pantallas angostas (≤ 900 px) o bajas (≤ 560 px) el juego pasa a UNA columna con scroll:
+   barra con el reloj fija arriba → bomba → instrucciones y Alix → consola de código → consola de salida.
+   Las consolas y las instrucciones se dibujan con CSS (mismos colores que las imágenes) para que
+   el contenido pueda crecer sin deformar los marcos. */
+
+@media (max-width: 900px), (max-height: 560px) {
+  /* ---------- página con scroll; el fondo queda quieto detrás ---------- */
+  html, body { height: auto; min-height: 100%; }
+  body { display: block; overflow-x: hidden; overflow-y: auto; background: #4fa8e0; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: #4fa8e0 var(--img-fondo) center / cover no-repeat; }
+
+  /* ---------- encabezado fijo arriba (el tiempo siempre a la vista) ---------- */
+  #encabezado {
+    position: sticky; top: 0; z-index: 9; flex-wrap: wrap; gap: 6px 10px; padding: 6px 10px;
+    background: linear-gradient(rgba(8, 52, 100, .94), rgba(8, 52, 100, .8)); box-shadow: 0 3px 8px rgba(0,0,0,.3);
+  }
+  #titulo { height: 34px; margin-left: 0; }
+  #relojTotal { height: 50px; margin: -4px 0; }
+  .ovalo { padding: 2px 10px; gap: 6px; border-width: 3px; font-size: 11px; }
+  .ovalo b { font-size: 18px; }
+  #restantesCaja { margin-left: auto; }
+  #btnJuego { height: 38px; padding: 0 12px; font-size: 14px; border-width: 3px; }
+  #btnCerrar { width: 40px !important; }
+
+  /* ---------- una columna ---------- */
+  #pantalla { display: flex; flex-direction: column; gap: 14px; padding: 10px 10px 28px; max-width: 760px; margin: 0 auto; }
+  #zonaIzquierda, #zonaDerecha { gap: 14px; }
+
+  /* Bomba: misma proporción que bomba.png (1574 × 999), contando el 95 % de ancho y 104 % de alto de #modulosBomba */
+  #bomba { flex: none; width: 100%; aspect-ratio: 1.725; }
+
+  /* ---------- instrucciones (tabla de madera hecha con CSS) ---------- */
+  #filaInferior { flex: none; flex-direction: column; gap: 10px; }
+  #instrucciones {
+    width: 100%; padding: 12px 16px 14px; border-radius: 16px; filter: none;
+    background: repeating-linear-gradient(176deg, rgba(160, 100, 30, .08) 0 2px, transparent 2px 18px), linear-gradient(#ffd27a, #f6bd52);
+    border: 4px solid #c98a2c; box-shadow: 0 5px 0 rgba(0,0,0,.25);
+  }
+  #instrucciones::before {
+    content: "INSTRUCCIONES"; display: block; margin-bottom: 6px;
+    font: 400 24px var(--fuente-titulo); letter-spacing: 1px; color: #0166ee;
+    -webkit-text-stroke: 1.5px #062980; paint-order: stroke fill; text-shadow: 0 2px 0 #062980;
+  }
+  #contenidoInstr { position: static; overflow: visible; }
+  #consigna { font-size: 17px; margin-bottom: 8px; }
+  #tituloConsejos { font-size: 19px; }
+  #consejos { font-size: 15px; }
+  #botonesAyuda { position: static; margin-top: 10px; flex-wrap: wrap; gap: 8px; }
+  #btnComo, #btnPista, #btnEjemplo { height: 40px; }
+
+  /* Alix: a la derecha, con su globo al lado */
+  #zonaAlix { margin-right: 0; flex-direction: row-reverse; align-items: flex-end; gap: 8px; }
+  #alix { flex: 1; max-height: none; font-size: 15px; }
+  #alixPersonaje { flex: none; width: 90px; height: 96px; margin-top: 0; }
+  #alixPersonaje::after { display: none; }   /* el piquito apuntaba hacia arriba */
+
+  /* ---------- consola de código (marco de madera amarilla) ---------- */
+  #consolaCodigo {
+    flex: none; display: flex; flex-direction: column; gap: 10px; padding: 0 10px 12px;
+    background: #1a1e2c; border: 6px solid #f4b63c; border-radius: 16px; box-shadow: 0 0 0 2px #9a6a2e, 0 5px 0 rgba(0,0,0,.25);
+  }
+  #consolaCodigo::before {
+    content: "</>  Consola de Código"; margin: 0 -10px; padding: 8px 14px; border-radius: 10px 10px 0 0;
+    background: #252b3d; color: #fff; font: 800 16px var(--fuente);
+  }
+  .tab { top: 9px; right: 12px; }
+  #cuerpoCodigo { position: static; flex-direction: column; gap: 10px; }
+  #areaEditor { min-height: 260px; background: #151927; border-radius: 10px; }
+  #lineas, #editor { font-size: 16px; line-height: 26px; }   /* 16 px: el iPhone no hace zoom al escribir */
+  #panelEjemplos { width: auto; max-height: 260px; border-left: 0; border-top: 1px solid #ffffff1f; padding: 10px 4px 0; }
+  #ejemplo { font-size: 13px; }
+  #barraAcciones { position: static; flex-direction: column; align-items: stretch; gap: 10px; }
+  #bloques { position: static; flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: thin; }
+  #bloques::before { flex: none; }
+  .bloque { flex: none; padding: 7px 16px; }
+  .bloque::after, .bloque::before { display: none; }   /* sin mouse no hay "pasar por encima" */
+  #btnEjecutar { margin: 0 auto; height: 54px; }
+
+  /* ---------- consola de salida (marco lila) ---------- */
+  #consolaSalida {
+    flex: none; display: flex; flex-direction: column; min-height: 230px; padding: 0 10px 12px;
+    background: #1d2031; border: 6px solid #b98be0; border-radius: 16px; box-shadow: 0 0 0 2px #6b4b8f, 0 5px 0 rgba(0,0,0,.25);
+  }
+  #consolaSalida::before {
+    content: "Consola"; margin: 0 -10px; padding: 8px 14px; border-radius: 10px 10px 0 0;
+    background: #2a2e44; color: #fff; font: 800 16px var(--fuente);
+  }
+  #btnCompilacion { top: 4px; right: 10px; height: 34px; }
+  #terminal { position: static; flex: 1; min-height: 160px; font-size: 14px; }
+  #panelCompilacion { top: 44px; bottom: 10px; left: 8px; right: 8px; }
+
+  /* ---------- pantallas encima del juego ---------- */
+  .tarjeta { min-width: 0; padding: 22px 18px; }
+  .velo { padding: 10px; }
+  .recetaEnvoltura, #recetaEnvoltura { width: min(82vw, 44vh, 440px); }
+}
+
+/* Teléfonos: sin el letrero AQUA BOMB en la barra, para que quepan el reloj y los botones */
+@media (max-width: 520px) {
+  #titulo { display: none; }
+  #relojTotal { height: 46px; }
+  .ovalo { font-size: 10px; }
+  #consigna { font-size: 16px; }
+}
+
+/* Celular en vertical: las pantallas de ganaste/perdiste se ven completas (no recortadas),
+   así sus botones dibujados quedan a la vista. juego.js (ajustarZonas) lee este object-fit. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .pantallaResultado img { object-fit: contain; }
+}
+
+/* ---------- controles táctiles del minijuego (scripts/juego/tactil.js) ---------- */
+#controlesTactiles { display: none; }
+@media (pointer: coarse) {
+  #controlesTactiles {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px;
+    user-select: none; -webkit-user-select: none; touch-action: none;
+  }
+  #ayudaJuego { display: none; }
+}
+.grupoTactil { display: grid; gap: 8px; }
+.grupoTactil.cruz { grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 56px); }
+.grupoTactil.cruz [data-tecla="ArrowUp"] { grid-column: 2; grid-row: 1; }
+.grupoTactil.cruz [data-tecla="ArrowLeft"] { grid-column: 1; grid-row: 2; }
+.grupoTactil.cruz [data-tecla="ArrowDown"] { grid-column: 2; grid-row: 2; }
+.grupoTactil.cruz [data-tecla="ArrowRight"] { grid-column: 3; grid-row: 2; }
+.grupoTactil.acciones { grid-template-columns: repeat(2, auto); }
+.botonTactil {
+  min-width: 56px; height: 56px; padding: 0 12px; border-radius: 16px; touch-action: none;
+  font: 400 18px var(--fuente-titulo); color: #3b2a14; background: #f7c948; border: 3px solid #3b2a14; box-shadow: 0 4px 0 #3b2a14;
+}
+.botonTactil.pulsado { transform: translateY(3px); box-shadow: 0 1px 0 #3b2a14; filter: brightness(1.1); }
+.botonTactil.secundario { background: #bfe6ff; }
+@media (pointer: coarse) {
+  #btnSalirJuego { top: 10px; right: 10px; bottom: auto; }   /* arriba, lejos de los controles */
+}
+/* Celular acostado: el juego usa todo el alto y los controles flotan encima, en las esquinas de abajo */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
+  #lienzoJuego { width: min(98vw, calc(96vh * 1.6)); border-width: 3px; }
+  #controlesTactiles { position: absolute; left: 10px; right: 10px; bottom: 10px; margin: 0; pointer-events: none; }
+  #controlesTactiles .botonTactil { pointer-events: auto; opacity: .6; }
+  .grupoTactil.cruz { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(2, 48px); }
+  .botonTactil { min-width: 48px; height: 48px; font-size: 15px; }
+}
