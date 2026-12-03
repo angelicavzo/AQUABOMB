@@ -2,7 +2,7 @@
 // ---------- CONFIGURACIÓN (todo lo que puedes tocar está aquí arriba) ----------
 const EXT_IMAGENES = "jpg";                 // si usas PNG con transparencia, cambia a "png"
 const CARPETA_IMG = "assets/juego/";        // carpeta de las imágenes
-const IMAGENES = ["bob", "plankton", "karen", "robot"];
+const IMAGENES = ["bob"];                   // los enemigos se cargan aparte (ver IMAGENES_ENEMIGOS)
 // Otras imágenes con nombre de archivo propio dentro de CARPETA_IMG
 const IMAGENES_PNG = { perdiste: "cofre_de_cacahuetes_perdio.png",   // pantalla al perder el minijuego
   gano_cofre: "cofre_de_cacahuates_gano.png",                          // pantalla al ganar los niveles 1 y 2 (cofre de cacahuates)
@@ -21,8 +21,16 @@ const ESCALA_ING = { ancho: 1.25, alto: 2.8 };
 const ESCALA_PUESTA = { ancho: 1, alto: 1.3 };
 //sonido
 
+// Enemigos: PNG sin fondo de cada uno. Si existe "<nombre>_espalda.png" en la misma carpeta, se usa al bajar o subir
+// la escalera; si no, se dibuja su silueta de espaldas (del color de COLOR_PJ, sin la cara).
+const CARPETA_ENEMIGOS = "assets/personajes/";
+const IMAGENES_ENEMIGOS = { plankton: "plankton", karen: "karen", robot: "robot_secuaz_1" };
+// Hacia dónde mira cada imagen original: 1 = derecha, -1 = izquierda. Si un enemigo camina "de reversa", cambia el signo.
+const MIRA_A = { plankton: 1, karen: 1, robot: -1 };
+const PASO = { rebote: 4, inclinacion: 0.09, largo: 0.22 };   // caminar: altura del saltito (px), balanceo (rad), rapidez del paso
+
 // Tamaño (px) de cada personaje dentro del juego. Si se ve estirado, cambia w y h.
-const TAMANO = { bob: { w: 46, h: 58 }, plankton: { w: 38, h: 46 }, karen: { w: 46, h: 50 }, robot: { w: 46, h: 54 } };
+const TAMANO = { bob: { w: 46, h: 58 }, plankton: { w: 40, h: 50 }, karen: { w: 48, h: 48 }, robot: { w: 52, h: 54 } };
 const COLOR_PJ = { bob: "#f7e03c", plankton: "#2e9e4f", karen: "#4a90c2", robot: "#8a949e" };   // color si no hay imagen
 const ING_COLOR = { pan: "#e9a23b", carne: "#7a2e1d", lechuga: "#4caf50", queso: "#ffd23f", cebolla: "#e8d5f0", tomate: "#e53935",
   ketchup: "#c62828", mostaza: "#e6b800", pepinillos: "#6a9a2a", tocineta: "#c0533a", espatula: "#9aa5b1" };
@@ -53,6 +61,34 @@ IMAGENES.forEach(n => { const i = new Image(); i.onload = () => { IMG[n] = i; };
 Object.entries(IMAGENES_PNG).forEach(([n, archivo]) => { const i = new Image(); i.onload = () => { IMG[n] = i; }; i.src = CARPETA_IMG + archivo; });
 Object.values(ANIM_BOB).forEach(pre => { for (let k = 1; k <= CUADROS_BOB; k++) {
   const n = pre + k, i = new Image(); i.onload = () => { IMG[n] = i; }; i.src = CARPETA_BOB + n + ".png"; } });
+const IMG_ENE = {};                          // enemigo -> { frente, espalda } ya recortados sin el borde transparente
+Object.entries(IMAGENES_ENEMIGOS).forEach(([tipo, archivo]) => {
+  const i = new Image();
+  i.onload = () => {
+    const r = recorteVisible(i);
+    IMG_ENE[tipo] = Object.assign(IMG_ENE[tipo] || {}, { frente: { img: i, ...r } });
+    if (!IMG_ENE[tipo].espalda) IMG_ENE[tipo].espalda = siluetaEspalda(i, r, COLOR_PJ[tipo]);
+  };
+  i.src = CARPETA_ENEMIGOS + archivo + ".png";
+  const e = new Image();                     // imagen de espalda opcional: reemplaza a la silueta
+  e.onload = () => { IMG_ENE[tipo] = Object.assign(IMG_ENE[tipo] || {}, { espalda: { img: e, ...recorteVisible(e) } }); };
+  e.src = CARPETA_ENEMIGOS + archivo + "_espalda.png";
+});
+function siluetaEspalda(img, r, color) {     // el personaje visto de espaldas: su forma rellena de su color, sin cara
+  const cv = document.createElement("canvas"); cv.width = r.w; cv.height = r.h;
+  const cx = cv.getContext("2d");
+  cx.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+  cx.globalCompositeOperation = "source-atop";
+  const g = cx.createLinearGradient(0, 0, r.w, 0);
+  g.addColorStop(0, "rgba(0,0,0,.35)"); g.addColorStop(0.5, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.35)");
+  cx.fillStyle = color; cx.fillRect(0, 0, r.w, r.h);           // tapa la cara con el color del personaje
+  cx.fillStyle = g; cx.fillRect(0, 0, r.w, r.h);               // sombra a los lados para que se vea con volumen
+  cx.globalAlpha = 0.18; cx.globalCompositeOperation = "multiply";
+  cx.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);       // un poco de la textura original
+  cx.globalAlpha = 1; cx.globalCompositeOperation = "destination-in";
+  cx.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);       // conserva solo la forma
+  return { img: cv, x: 0, y: 0, w: r.w, h: r.h };
+}
 const IMG_ING = {};                          // ingrediente -> { img, x, y, w, h } (recorte sin el borde transparente)
 Object.entries(IMAGENES_ING).forEach(([ing, archivo]) => {
   const i = new Image();
@@ -106,7 +142,7 @@ function cargarNivel(n) {
 
 function reiniciarPosiciones(invulnerable) {
   J.P = { x: MJ.W / 2, y: J.pisos[0], dir: -1, h: 0, vh: 0, alto: 0 };
-  J.enemigos = NIVELES[J.nivel].enemigos.map((t, i) => ({ tipo: t, x: i % 2 ? MJ.ESCALERAS[2] : MJ.ESCALERAS[0], y: J.pisos[0], vivo: true, rev: 0, sube: 0, dir: 1, espera: 90 + i * 100 }));
+  J.enemigos = NIVELES[J.nivel].enemigos.map((t, i) => ({ tipo: t, x: i % 2 ? MJ.ESCALERAS[2] : MJ.ESCALERAS[0], y: J.pisos[0], vivo: true, rev: 0, sube: 0, dir: 1, espera: 90 + i * 100, paso: 0, escalera: false }));
 }
 function nuevoJuego() {
   J.vidas = MJ.VIDAS; J.puntos = 0; J.arma = "burbuja"; J.msg = null; cargarNivel(0);
@@ -171,17 +207,23 @@ function aterrizar() {                        // al caer sobre un ingrediente, l
 function moverEnemigos() {
   const v = NIVELES[J.nivel].velEnemigo;
   J.enemigos.forEach(e => {
-    if (!e.vivo) { if (--e.rev <= 0) { e.vivo = true; e.x = e.x < 380 ? 60 : 700; e.y = J.pisos[0]; e.sube = 0; e.espera = 60; } return; }
+    if (!e.vivo) { if (--e.rev <= 0) { e.vivo = true; e.x = e.x < 380 ? 60 : 700; e.y = J.pisos[0]; e.sube = 0; e.espera = 60; e.paso = 0; e.escalera = false; } return; }
     if (e.espera > 0) { e.espera--; return; }
-    const f = indicePiso(e.y);
-    if (f < 0) { e.y = avanzarY(e.y, e.sube * v); return; }
-    const obj = Math.min(J.L, Math.max(0, Math.round((J.P.y - J.pisos[0]) / (J.pisos[1] - J.pisos[0]))));
-    if (f === obj) { const d = J.P.x - e.x; if (Math.abs(d) > v) { e.dir = Math.sign(d); e.x += e.dir * v; } }
+    const x0 = e.x, y0 = e.y, f = indicePiso(e.y);
+    if (f < 0) e.y = avanzarY(e.y, e.sube * v);
     else {
-      const lx = MJ.ESCALERAS.reduce((a, b) => Math.abs(b - e.x) < Math.abs(a - e.x) ? b : a);
-      if (Math.abs(lx - e.x) > v) { e.dir = Math.sign(lx - e.x); e.x += e.dir * v; }
-      else { e.x = lx; e.sube = obj < f ? -1 : 1; e.y = avanzarY(e.y, e.sube * v); }
+      const obj = Math.min(J.L, Math.max(0, Math.round((J.P.y - J.pisos[0]) / (J.pisos[1] - J.pisos[0]))));
+      if (f === obj) { const d = J.P.x - e.x; if (Math.abs(d) > v) { e.dir = Math.sign(d); e.x += e.dir * v; } }
+      else {
+        const lx = MJ.ESCALERAS.reduce((a, b) => Math.abs(b - e.x) < Math.abs(a - e.x) ? b : a);
+        if (Math.abs(lx - e.x) > v) { e.dir = Math.sign(lx - e.x); e.x += e.dir * v; }
+        else { e.x = lx; e.sube = obj < f ? -1 : 1; e.y = avanzarY(e.y, e.sube * v); }
+      }
     }
+    // Animación: avanza el paso solo si se movió; de espaldas mientras va por la escalera
+    const movio = Math.abs(e.x - x0) + Math.abs(e.y - y0);
+    e.paso = movio > 0 ? e.paso + movio : 0;
+    e.escalera = indicePiso(e.y) < 0 || (e.y !== y0);
   });
 }
 function disparar() {
@@ -257,7 +299,7 @@ function dibujar() {
     if (J.arma === "burbuja") { c.fillStyle = "rgba(150,220,255,.55)"; c.strokeStyle = "#fff"; c.lineWidth = 2; c.arc(b.x, b.y, 9, 0, 7); c.fill(); c.stroke(); }
     else { c.fillStyle = "#b5813a"; c.ellipse(b.x, b.y, 11, 7, 0, 0, 7); c.fill(); }
   });
-  J.enemigos.forEach(e => { if (e.vivo) dibujarPj(c, e.tipo, e.x, e.y, e.dir); });
+  J.enemigos.forEach(e => { if (e.vivo) dibujarEnemigo(c, e); });
   if (J.P.h > 0) { c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(J.P.x, J.P.y, 18, 5, 0, 0, 7); c.fill(); }   // sombra al saltar
   const anim = (J.P.h > 0 || J.P.vh !== 0) ? ANIM_BOB.saltando : ANIM_BOB.quieto;   // en el aire o en el piso
   if (!(J.inv > 0 && Math.floor(J.inv / 6) % 2)) dibujarPj(c, "bob", J.P.x, J.P.y - J.P.h, J.P.dir, anim + (J.animFrame + 1));
@@ -297,6 +339,23 @@ function dibujarPj(c, tipo, x, y, dir, cuadro) {   // cuadro = nombre de la imag
     c.fillStyle = "#fff"; c.beginPath(); c.arc(-8, -t.h * .72, 7, 0, 7); c.arc(8, -t.h * .72, 7, 0, 7); c.fill();
     c.fillStyle = tipo === "robot" ? "#e00" : "#000"; c.beginPath(); c.arc(-6, -t.h * .72, 3, 0, 7); c.arc(10, -t.h * .72, 3, 0, 7); c.fill();
   }
+  c.restore();
+}
+function dibujarEnemigo(c, e) {              // camina hacia ambos lados con un saltito y, en la escalera, de espaldas
+  const im = IMG_ENE[e.tipo];
+  if (!im || !im.frente) { dibujarPj(c, e.tipo, e.x, e.y, e.dir); return; }   // sin imagen: la figura de color
+  const t = TAMANO[e.tipo], fase = e.paso * PASO.largo;
+  const s = e.escalera ? im.espalda : im.frente;
+  const r = Math.min(t.w * 1.25 / s.w, t.h * 1.25 / s.h), dw = s.w * r, dh = s.h * r;
+  let dx = 0, dy = 0, giro = 0, voltear = 1;
+  if (e.escalera) {                          // trepando: se balancea de lado a lado al bajar cada peldaño
+    dx = Math.sin(fase) * 2.5; giro = Math.sin(fase) * PASO.inclinacion * 0.7;
+  } else {
+    voltear = e.dir * MIRA_A[e.tipo];        // espejo para mirar hacia donde camina
+    if (e.paso > 0) { dy = -Math.abs(Math.sin(fase)) * PASO.rebote; giro = Math.sin(fase) * PASO.inclinacion; }
+  }
+  c.save(); c.translate(e.x + dx, e.y + dy); c.rotate(giro); c.scale(voltear, 1);
+  c.drawImage(s.img, s.x, s.y, s.w, s.h, -dw / 2, -dh, dw, dh);
   c.restore();
 }
 function dibujarMensaje(c) {
