@@ -27,10 +27,12 @@ const CARPETA_ENEMIGOS = "assets/personajes/";
 const IMAGENES_ENEMIGOS = { plankton: "plankton", karen: "karen", robot: "robot_secuaz_1" };
 // Hacia dónde mira cada imagen original: 1 = derecha, -1 = izquierda. Si un enemigo camina "de reversa", cambia el signo.
 const MIRA_A = { plankton: 1, karen: 1, robot: -1 };
+// Color de la espalda de cada enemigo (oscuro y sólido para que no parezca transparente)
+const COLOR_ESPALDA = { plankton: "#1f7a3a", karen: "#3a4250", robot: "#4a3b33" };
 const PASO = { rebote: 4, inclinacion: 0.09, largo: 0.22 };   // caminar: altura del saltito (px), balanceo (rad), rapidez del paso
 
 // Tamaño (px) de cada personaje dentro del juego. Si se ve estirado, cambia w y h.
-const TAMANO = { bob: { w: 46, h: 58 }, plankton: { w: 40, h: 50 }, karen: { w: 48, h: 48 }, robot: { w: 52, h: 54 } };
+const TAMANO = { bob: { w: 46, h: 58 }, plankton: { w: 48, h: 62 }, karen: { w: 48, h: 48 }, robot: { w: 52, h: 54 } };
 const COLOR_PJ = { bob: "#f7e03c", plankton: "#2e9e4f", karen: "#4a90c2", robot: "#8a949e" };   // color si no hay imagen
 const ING_COLOR = { pan: "#e9a23b", carne: "#7a2e1d", lechuga: "#4caf50", queso: "#ffd23f", cebolla: "#e8d5f0", tomate: "#e53935",
   ketchup: "#c62828", mostaza: "#e6b800", pepinillos: "#6a9a2a", tocineta: "#c0533a", espatula: "#9aa5b1" };
@@ -67,7 +69,7 @@ Object.entries(IMAGENES_ENEMIGOS).forEach(([tipo, archivo]) => {
   i.onload = () => {
     const r = recorteVisible(i);
     IMG_ENE[tipo] = Object.assign(IMG_ENE[tipo] || {}, { frente: { img: i, ...r } });
-    if (!IMG_ENE[tipo].espalda) IMG_ENE[tipo].espalda = siluetaEspalda(i, r, COLOR_PJ[tipo]);
+    if (!IMG_ENE[tipo].espalda) IMG_ENE[tipo].espalda = siluetaEspalda(i, r, COLOR_ESPALDA[tipo] || COLOR_PJ[tipo]);
   };
   i.src = CARPETA_ENEMIGOS + archivo + ".png";
   const e = new Image();                     // imagen de espalda opcional: reemplaza a la silueta
@@ -81,10 +83,12 @@ function siluetaEspalda(img, r, color) {     // el personaje visto de espaldas: 
   const k = cu.getContext("2d");
   for (let i = 0; i < 3; i++) k.drawImage(img, r.x, r.y, r.w, r.h, B, B, r.w, r.h);   // varias veces: bordes sin transparencia
   k.globalCompositeOperation = "source-atop";
-  k.globalAlpha = 0.82; k.fillStyle = color; k.fillRect(0, 0, W, H);                  // tapa la cara con el color del personaje
-  k.globalAlpha = 1;
+  k.fillStyle = color; k.fillRect(0, 0, W, H);                                         // relleno sólido del color de la espalda
+  k.globalAlpha = 0.35; k.globalCompositeOperation = "multiply";
+  k.drawImage(img, r.x, r.y, r.w, r.h, B, B, r.w, r.h);                                // algo de la textura original (más oscura)
+  k.globalAlpha = 1; k.globalCompositeOperation = "source-atop";
   const g = k.createLinearGradient(0, 0, W, 0);                                        // volumen: más oscuro a los lados
-  g.addColorStop(0, "rgba(0,0,0,.4)"); g.addColorStop(0.45, "rgba(255,255,255,.12)"); g.addColorStop(1, "rgba(0,0,0,.45)");
+  g.addColorStop(0, "rgba(0,0,0,.35)"); g.addColorStop(0.45, "rgba(255,255,255,.08)"); g.addColorStop(1, "rgba(0,0,0,.4)");
   k.fillStyle = g; k.fillRect(0, 0, W, H);
   // 2) el contorno oscuro (la forma desplazada alrededor) y el cuerpo encima
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
