@@ -9,7 +9,7 @@ const IMAGENES_PNG = { perdiste: "cofre_de_cacahuetes_perdio.png",   // pantalla
   crustaceo: "fondo_crustaceo_cascarudo.jpeg" };                       // fondo del juego y de la pantalla final
 // Animación de Bob Esponja (PNG sin fondo en nueva_imagen/): 4 cuadros por estado
 const CARPETA_BOB = CARPETA_IMG + "nueva_imagen/";
-const ANIM_BOB = { quieto: "bod_esponja_quieto_", saltando: "bod_esponja_saltando_" };
+const ANIM_BOB = { quieto: "bod_esponja_quieto_", saltando: "bod_esponja_saltando_", espalda: "bod_esponja_espalda_" };   // espalda: en la escalera
 const CUADROS_BOB = 4, VEL_ANIM_BOB = 6;   // cambia de cuadro cada 6 fotogramas (unas 10 veces por segundo)
 // Ingredientes con imagen PNG propia (fondo transparente) dentro de CARPETA_IMG
 const IMAGENES_ING = { pan_sup: "pan_de_algas_1.png", pan_inf: "pan_de_algas_2.png", carne: "carne.png", lechuga: "lechuga.png",
@@ -141,7 +141,7 @@ function cargarNivel(n) {
 }
 
 function reiniciarPosiciones(invulnerable) {
-  J.P = { x: MJ.W / 2, y: J.pisos[0], dir: -1, h: 0, vh: 0, alto: 0 };
+  J.P = { x: MJ.W / 2, y: J.pisos[0], dir: -1, h: 0, vh: 0, alto: 0, escalera: false, trepa: 0 };
   J.enemigos = NIVELES[J.nivel].enemigos.map((t, i) => ({ tipo: t, x: i % 2 ? MJ.ESCALERAS[2] : MJ.ESCALERAS[0], y: J.pisos[0], vivo: true, rev: 0, sube: 0, dir: 1, espera: 90 + i * 100, paso: 0, escalera: false }));
 }
 function nuevoJuego() {
@@ -188,9 +188,10 @@ function moverJugador() {
   if (!dy) P.alto = 0;
   const f = pisoCercano(P.y), esc = MJ.ESCALERAS.find(x => Math.abs(P.x - x) <= 16);
   if (dy && dy !== P.alto && esc !== undefined && (f < 0 || (dy < 0 && f > 0) || (dy > 0 && f < J.L))) {
-    P.x = esc; P.y = avanzarY(P.y, dy * v);
+    P.x = esc; P.y = avanzarY(P.y, dy * v); P.trepa += v;
     if (indicePiso(P.y) >= 0) P.alto = dy;    // se detiene en cada piso (suelta y vuelve a presionar para seguir)
   } else if (dx && f >= 0) { P.y = J.pisos[f]; P.x = Math.max(30, Math.min(MJ.LIMITE_X, P.x + dx * v)); }
+  P.escalera = indicePiso(P.y) < 0;          // entre dos pisos = en la escalera, se ve de espaldas
 }
 function saltar() {
   const P = J.P, f = pisoCercano(P.y);
@@ -301,8 +302,10 @@ function dibujar() {
   });
   J.enemigos.forEach(e => { if (e.vivo) dibujarEnemigo(c, e); });
   if (J.P.h > 0) { c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(J.P.x, J.P.y, 18, 5, 0, 0, 7); c.fill(); }   // sombra al saltar
-  const anim = (J.P.h > 0 || J.P.vh !== 0) ? ANIM_BOB.saltando : ANIM_BOB.quieto;   // en el aire o en el piso
-  if (!(J.inv > 0 && Math.floor(J.inv / 6) % 2)) dibujarPj(c, "bob", J.P.x, J.P.y - J.P.h, J.P.dir, anim + (J.animFrame + 1));
+  const enAire = J.P.h > 0 || J.P.vh !== 0;
+  let anim = enAire ? ANIM_BOB.saltando : ANIM_BOB.quieto, cuadro = J.animFrame;   // en el aire o en el piso
+  if (J.P.escalera && !enAire) { anim = ANIM_BOB.espalda; cuadro = Math.floor(J.P.trepa / 8) % CUADROS_BOB; }   // en la escalera: de espaldas, cambia de cuadro solo al moverse
+  if (!(J.inv > 0 && Math.floor(J.inv / 6) % 2)) dibujarPj(c, "bob", J.P.x, J.P.y - J.P.h, J.P.escalera && !enAire ? 1 : J.P.dir, anim + (cuadro + 1));
   c.fillStyle = "#fff"; c.strokeStyle = "#000"; c.lineWidth = 4; c.font = "28px 'Lilita One', 'Arial Black', sans-serif";
   const t = (s, x, al) => { c.textAlign = al; c.strokeText(s, x, 38); c.fillText(s, x, 38); };
   t("PUNTOS: " + J.puntos, 30, "left"); t("NIVEL: " + (J.nivel + 1), 560, "center"); t("VIDAS: " + J.vidas, 720, "center");
