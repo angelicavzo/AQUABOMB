@@ -9,7 +9,7 @@ const IMAGENES_PNG = { perdiste: "cofre_de_cacahuetes_perdio.png",   // pantalla
   crustaceo: "fondo_crustaceo_cascarudo.jpeg" };                       // fondo del juego y de la pantalla final
 // Animación de Bob Esponja (PNG sin fondo en nueva_imagen/): 4 cuadros por estado
 const CARPETA_BOB = CARPETA_IMG + "nueva_imagen/";
-const ANIM_BOB = { quieto: "bod_esponja_quieto_", saltando: "bod_esponja_saltando_" };
+const ANIM_BOB = { quieto: "bod_esponja_quieto_", saltando: "bod_esponja_saltando_", espalda: "bod_esponja_espalda_" };   // espalda: en la escalera
 const CUADROS_BOB = 4, VEL_ANIM_BOB = 6;   // cambia de cuadro cada 6 fotogramas (unas 10 veces por segundo)
 // Ingredientes con imagen PNG propia (fondo transparente) dentro de CARPETA_IMG
 const IMAGENES_ING = { pan_sup: "pan_de_algas_1.png", pan_inf: "pan_de_algas_2.png", carne: "carne.png", lechuga: "lechuga.png",
@@ -27,10 +27,12 @@ const CARPETA_ENEMIGOS = "assets/personajes/";
 const IMAGENES_ENEMIGOS = { plankton: "plankton", karen: "karen", robot: "robot_secuaz_1" };
 // Hacia dónde mira cada imagen original: 1 = derecha, -1 = izquierda. Si un enemigo camina "de reversa", cambia el signo.
 const MIRA_A = { plankton: 1, karen: 1, robot: -1 };
+// Color de la espalda de cada enemigo (oscuro y sólido para que no parezca transparente)
+const COLOR_ESPALDA = { plankton: "#1f7a3a", karen: "#3a4250", robot: "#4a3b33" };
 const PASO = { rebote: 4, inclinacion: 0.09, largo: 0.22 };   // caminar: altura del saltito (px), balanceo (rad), rapidez del paso
 
 // Tamaño (px) de cada personaje dentro del juego. Si se ve estirado, cambia w y h.
-const TAMANO = { bob: { w: 46, h: 58 }, plankton: { w: 40, h: 50 }, karen: { w: 48, h: 48 }, robot: { w: 52, h: 54 } };
+const TAMANO = { bob: { w: 46, h: 58 }, plankton: { w: 56, h: 72 }, karen: { w: 48, h: 48 }, robot: { w: 52, h: 54 } };
 const COLOR_PJ = { bob: "#f7e03c", plankton: "#2e9e4f", karen: "#4a90c2", robot: "#8a949e" };   // color si no hay imagen
 const ING_COLOR = { pan: "#e9a23b", carne: "#7a2e1d", lechuga: "#4caf50", queso: "#ffd23f", cebolla: "#e8d5f0", tomate: "#e53935",
   ketchup: "#c62828", mostaza: "#e6b800", pepinillos: "#6a9a2a", tocineta: "#c0533a", espatula: "#9aa5b1" };
@@ -67,27 +69,34 @@ Object.entries(IMAGENES_ENEMIGOS).forEach(([tipo, archivo]) => {
   i.onload = () => {
     const r = recorteVisible(i);
     IMG_ENE[tipo] = Object.assign(IMG_ENE[tipo] || {}, { frente: { img: i, ...r } });
-    if (!IMG_ENE[tipo].espalda) IMG_ENE[tipo].espalda = siluetaEspalda(i, r, COLOR_PJ[tipo]);
+    if (!IMG_ENE[tipo].espalda) IMG_ENE[tipo].espalda = siluetaEspalda(i, r, COLOR_ESPALDA[tipo] || COLOR_PJ[tipo]);
   };
   i.src = CARPETA_ENEMIGOS + archivo + ".png";
   const e = new Image();                     // imagen de espalda opcional: reemplaza a la silueta
   e.onload = () => { IMG_ENE[tipo] = Object.assign(IMG_ENE[tipo] || {}, { espalda: { img: e, ...recorteVisible(e) } }); };
   e.src = CARPETA_ENEMIGOS + archivo + "_espalda.png";
 });
-function siluetaEspalda(img, r, color) {     // el personaje visto de espaldas: su forma rellena de su color, sin cara
-  const cv = document.createElement("canvas"); cv.width = r.w; cv.height = r.h;
+function siluetaEspalda(img, r, color) {     // el personaje visto de espaldas: sólido, de su color, sin cara y con contorno
+  const B = Math.max(3, Math.round(r.w / 40)), W = r.w + 2 * B, H = r.h + 2 * B;   // B = grosor del contorno
+  // 1) el cuerpo: la imagen original casi tapada por su color (se nota la forma y algo de textura, no la cara)
+  const cu = document.createElement("canvas"); cu.width = W; cu.height = H;
+  const k = cu.getContext("2d");
+  for (let i = 0; i < 3; i++) k.drawImage(img, r.x, r.y, r.w, r.h, B, B, r.w, r.h);   // varias veces: bordes sin transparencia
+  k.globalCompositeOperation = "source-atop";
+  k.fillStyle = color; k.fillRect(0, 0, W, H);                                         // relleno sólido del color de la espalda
+  k.globalAlpha = 0.35; k.globalCompositeOperation = "multiply";
+  k.drawImage(img, r.x, r.y, r.w, r.h, B, B, r.w, r.h);                                // algo de la textura original (más oscura)
+  k.globalAlpha = 1; k.globalCompositeOperation = "source-atop";
+  const g = k.createLinearGradient(0, 0, W, 0);                                        // volumen: más oscuro a los lados
+  g.addColorStop(0, "rgba(0,0,0,.35)"); g.addColorStop(0.45, "rgba(255,255,255,.08)"); g.addColorStop(1, "rgba(0,0,0,.4)");
+  k.fillStyle = g; k.fillRect(0, 0, W, H);
+  // 2) el contorno oscuro (la forma desplazada alrededor) y el cuerpo encima
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const cx = cv.getContext("2d");
-  cx.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
-  cx.globalCompositeOperation = "source-atop";
-  const g = cx.createLinearGradient(0, 0, r.w, 0);
-  g.addColorStop(0, "rgba(0,0,0,.35)"); g.addColorStop(0.5, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.35)");
-  cx.fillStyle = color; cx.fillRect(0, 0, r.w, r.h);           // tapa la cara con el color del personaje
-  cx.fillStyle = g; cx.fillRect(0, 0, r.w, r.h);               // sombra a los lados para que se vea con volumen
-  cx.globalAlpha = 0.18; cx.globalCompositeOperation = "multiply";
-  cx.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);       // un poco de la textura original
-  cx.globalAlpha = 1; cx.globalCompositeOperation = "destination-in";
-  cx.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);       // conserva solo la forma
-  return { img: cv, x: 0, y: 0, w: r.w, h: r.h };
+  for (let a = 0; a < 16; a++) cx.drawImage(cu, Math.cos(a * Math.PI / 8) * B, Math.sin(a * Math.PI / 8) * B);
+  cx.globalCompositeOperation = "source-in"; cx.fillStyle = "#1b1530"; cx.fillRect(0, 0, W, H);
+  cx.globalCompositeOperation = "source-over"; cx.drawImage(cu, 0, 0);
+  return { img: cv, x: 0, y: 0, w: W, h: H };
 }
 const IMG_ING = {};                          // ingrediente -> { img, x, y, w, h } (recorte sin el borde transparente)
 Object.entries(IMAGENES_ING).forEach(([ing, archivo]) => {
@@ -141,7 +150,7 @@ function cargarNivel(n) {
 }
 
 function reiniciarPosiciones(invulnerable) {
-  J.P = { x: MJ.W / 2, y: J.pisos[0], dir: -1, h: 0, vh: 0, alto: 0 };
+  J.P = { x: MJ.W / 2, y: J.pisos[0], dir: -1, h: 0, vh: 0, alto: 0, escalera: false, trepa: 0 };
   J.enemigos = NIVELES[J.nivel].enemigos.map((t, i) => ({ tipo: t, x: i % 2 ? MJ.ESCALERAS[2] : MJ.ESCALERAS[0], y: J.pisos[0], vivo: true, rev: 0, sube: 0, dir: 1, espera: 90 + i * 100, paso: 0, escalera: false }));
 }
 function nuevoJuego() {
@@ -188,9 +197,10 @@ function moverJugador() {
   if (!dy) P.alto = 0;
   const f = pisoCercano(P.y), esc = MJ.ESCALERAS.find(x => Math.abs(P.x - x) <= 16);
   if (dy && dy !== P.alto && esc !== undefined && (f < 0 || (dy < 0 && f > 0) || (dy > 0 && f < J.L))) {
-    P.x = esc; P.y = avanzarY(P.y, dy * v);
+    P.x = esc; P.y = avanzarY(P.y, dy * v); P.trepa += v;
     if (indicePiso(P.y) >= 0) P.alto = dy;    // se detiene en cada piso (suelta y vuelve a presionar para seguir)
   } else if (dx && f >= 0) { P.y = J.pisos[f]; P.x = Math.max(30, Math.min(MJ.LIMITE_X, P.x + dx * v)); }
+  P.escalera = indicePiso(P.y) < 0;          // entre dos pisos = en la escalera, se ve de espaldas
 }
 function saltar() {
   const P = J.P, f = pisoCercano(P.y);
@@ -249,7 +259,7 @@ function colisiones() {
     J.vidas--;
     if (J.vidas <= 0) {
       detenerSonido("cancion_juego"); sonar("derrota_juego");
-      J.msg = { titulo: "¡Perdiste las 3 vidas!", lineas: ["Haz clic o presiona Enter para intentarlo de nuevo."], pantalla: "perdiste", accion: nuevoJuego };
+      J.msg = { titulo: "¡Perdiste las 3 vidas!", lineas: ["Haz clic o presiona Enter para intentarlo de nuevo."], pantalla: "perdiste", pie: "Clic o Enter para intentarlo de nuevo", accion: nuevoJuego };
     } else reiniciarPosiciones(150);
   }
 }
@@ -301,8 +311,10 @@ function dibujar() {
   });
   J.enemigos.forEach(e => { if (e.vivo) dibujarEnemigo(c, e); });
   if (J.P.h > 0) { c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(J.P.x, J.P.y, 18, 5, 0, 0, 7); c.fill(); }   // sombra al saltar
-  const anim = (J.P.h > 0 || J.P.vh !== 0) ? ANIM_BOB.saltando : ANIM_BOB.quieto;   // en el aire o en el piso
-  if (!(J.inv > 0 && Math.floor(J.inv / 6) % 2)) dibujarPj(c, "bob", J.P.x, J.P.y - J.P.h, J.P.dir, anim + (J.animFrame + 1));
+  const enAire = J.P.h > 0 || J.P.vh !== 0;
+  let anim = enAire ? ANIM_BOB.saltando : ANIM_BOB.quieto, cuadro = J.animFrame;   // en el aire o en el piso
+  if (J.P.escalera && !enAire) { anim = ANIM_BOB.espalda; cuadro = Math.floor(J.P.trepa / 8) % CUADROS_BOB; }   // en la escalera: de espaldas, cambia de cuadro solo al moverse
+  if (!(J.inv > 0 && Math.floor(J.inv / 6) % 2)) dibujarPj(c, "bob", J.P.x, J.P.y - J.P.h, J.P.escalera && !enAire ? 1 : J.P.dir, anim + (cuadro + 1));
   c.fillStyle = "#fff"; c.strokeStyle = "#000"; c.lineWidth = 4; c.font = "28px 'Lilita One', 'Arial Black', sans-serif";
   const t = (s, x, al) => { c.textAlign = al; c.strokeText(s, x, 38); c.fillText(s, x, 38); };
   t("PUNTOS: " + J.puntos, 30, "left"); t("NIVEL: " + (J.nivel + 1), 560, "center"); t("VIDAS: " + J.vidas, 720, "center");
@@ -364,8 +376,8 @@ function dibujarMensaje(c) {
   c.fillStyle = "rgba(0,0,0,.78)"; c.fillRect(0, 0, MJ.W, MJ.H);
   c.fillStyle = "#1b2a41"; c.strokeStyle = "#f7c948"; c.lineWidth = 6; redondo(c, 100, 70, 760, 460, 24); c.fill(); c.stroke();
   if (m.pantalla && IMG[m.pantalla]) {      // la imagen ya trae el texto
-    contener(c, IMG[m.pantalla], 115, 85, 730, m.pie ? 395 : 430);
-    if (m.pie) { c.fillStyle = "#54d6a2"; c.font = "20px Arial"; c.textAlign = "center"; c.fillText(m.pie, 480, 510); }
+    contener(c, IMG[m.pantalla], 115, 85, 730, m.pie ? 380 : 430);
+    if (m.pie) avisoContinuar(c, m.pie, 480, 498);
     return;
   }
   c.fillStyle = "#fff"; c.textAlign = "center"; c.font = "34px 'Lilita One', 'Arial Black', sans-serif"; c.fillText(m.titulo, 480, 125);
@@ -379,7 +391,22 @@ function dibujarMensaje(c) {
     });
     c.textAlign = "center";
   }
-  c.fillStyle = "#54d6a2"; c.font = "18px Arial"; c.fillText(m.final ? "Haz clic o presiona Enter para salir" : "", 480, 520);
+  avisoContinuar(c, m.final ? "Clic o Enter para salir" : "Clic o Enter para continuar", 480, m.final ? 532 : 505);   // al final, sobre el borde para no tapar la lista
+}
+function avisoContinuar(c, texto, x, y) {   // botón rosa con borde oscuro (mismo estilo que SALIR) que late suavemente
+  const s = 1 + Math.sin(performance.now() / 260) * 0.035;
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.font = "22px 'Lilita One', 'Arial Black', sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+  const w = c.measureText("▶ " + texto).width + 56, h = 44;
+  c.fillStyle = "#3b2a5a"; redondo(c, -w / 2, -h / 2 + 5, w, h, h / 2); c.fill();            // sombra de abajo
+  const g = c.createLinearGradient(0, -h / 2, 0, h / 2);
+  g.addColorStop(0, "#ffb3e0"); g.addColorStop(0.45, "#ff9fd6"); g.addColorStop(1, "#e86fb8");
+  c.fillStyle = g; redondo(c, -w / 2, -h / 2, w, h, h / 2); c.fill();
+  c.lineWidth = 4; c.strokeStyle = "#3b2a5a"; c.stroke();
+  c.fillStyle = "rgba(255,255,255,.4)"; redondo(c, -w / 2 + 14, -h / 2 + 5, w - 28, 6, 3); c.fill();   // brillo
+  c.lineJoin = "round"; c.lineWidth = 5; c.strokeStyle = "#3b2a5a"; c.strokeText("▶ " + texto, 0, 1);
+  c.fillStyle = "#fff"; c.fillText("▶ " + texto, 0, 1);
+  c.restore();
 }
 
 // ---------- VENTANA Y CONTROLES ----------
