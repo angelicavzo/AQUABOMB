@@ -5,8 +5,8 @@ const PERSONAJES = [
   { id: "bob_esponja",    nombre: "Bob Esponja",   imagen: "assets/personajes/bob_esponja.png" },
   { id: "plankton",       nombre: "Plankton",      imagen: "assets/personajes/plankton.png" },
   { id: "karen",          nombre: "Karen",         imagen: "assets/personajes/karen.png" },
-  { id: "robot_secuaz_1", nombre: "Tulepera", imagen: "assets/personajes/robot_secuaz_1.png" },
-  { id: "robot_secuaz_2", nombre: "Con la papaya", imagen: "assets/personajes/robot_secuaz_2.png" },
+  { id: "robot_secuaz_1", nombre: "Megatron", imagen: "assets/personajes/robot_secuaz_1.png" },
+  { id: "robot_secuaz_2", nombre: "Kraken", imagen: "assets/personajes/robot_secuaz_2.png" },
   { id: "alix",           nombre: "Alix",          imagen: "assets/personajes/alix.png" },
 ];
 
