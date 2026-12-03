@@ -32,7 +32,7 @@ const COLOR_ESPALDA = { plankton: "#1f7a3a", karen: "#3a4250", robot: "#4a3b33" 
 const PASO = { rebote: 4, inclinacion: 0.09, largo: 0.22 };   // caminar: altura del saltito (px), balanceo (rad), rapidez del paso
 
 // Tamaño (px) de cada personaje dentro del juego. Si se ve estirado, cambia w y h.
-const TAMANO = { bob: { w: 46, h: 58 }, plankton: { w: 48, h: 62 }, karen: { w: 48, h: 48 }, robot: { w: 52, h: 54 } };
+const TAMANO = { bob: { w: 46, h: 58 }, plankton: { w: 56, h: 72 }, karen: { w: 48, h: 48 }, robot: { w: 52, h: 54 } };
 const COLOR_PJ = { bob: "#f7e03c", plankton: "#2e9e4f", karen: "#4a90c2", robot: "#8a949e" };   // color si no hay imagen
 const ING_COLOR = { pan: "#e9a23b", carne: "#7a2e1d", lechuga: "#4caf50", queso: "#ffd23f", cebolla: "#e8d5f0", tomate: "#e53935",
   ketchup: "#c62828", mostaza: "#e6b800", pepinillos: "#6a9a2a", tocineta: "#c0533a", espatula: "#9aa5b1" };
