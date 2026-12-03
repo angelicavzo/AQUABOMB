@@ -133,14 +133,21 @@
 }
 .botonTactil.pulsado { transform: translateY(3px); box-shadow: 0 1px 0 #3b2a14; filter: brightness(1.1); }
 .botonTactil.secundario { background: #bfe6ff; }
+/* En pantallas táctiles el botón SALIR va fuera del juego: en su propia fila, encima del lienzo,
+   a la derecha. El lienzo se achica un poco para que quepan el botón y los controles. */
 @media (pointer: coarse) {
-  #btnSalirJuego { top: 10px; right: 10px; bottom: auto; }   /* arriba, lejos de los controles */
+  #cajaJuego { display: flex; flex-direction: column; align-items: center; }
+  #lienzoJuego { width: min(96vw, calc((100vh - 210px) * 1.6)); }
+  #controlesTactiles { align-self: stretch; }
+  #btnSalirJuego { position: static; order: -1; align-self: flex-end; margin: 0 8px 8px 0; padding: 4px 16px 5px; font-size: 17px; }
 }
 /* Celular acostado: el juego usa todo el alto y los controles flotan encima, en las esquinas de abajo */
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
-  #lienzoJuego { width: min(98vw, calc(96vh * 1.6)); border-width: 3px; }
+  #lienzoJuego { width: min(calc(98vw - 220px), calc(96vh * 1.6)); border-width: 3px; }   /* deja una franja a cada lado para SALIR */
   #controlesTactiles { position: absolute; left: 10px; right: 10px; bottom: 10px; margin: 0; pointer-events: none; }
   #controlesTactiles .botonTactil { pointer-events: auto; opacity: .6; }
   .grupoTactil.cruz { grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(2, 48px); }
   .botonTactil { min-width: 48px; height: 48px; font-size: 15px; }
+  /* acostado no hay alto de sobra: SALIR va en la esquina de arriba, en la franja libre al lado del lienzo */
+  #btnSalirJuego { position: fixed; top: 8px; right: 8px; margin: 0; padding: 3px 10px 4px; font-size: 14px; }
 }
