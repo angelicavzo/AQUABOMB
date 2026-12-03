@@ -191,6 +191,20 @@
   <!-- ================= MODO SALA (scripts/sala/) =================
        Aparecen después del PLAY. "Jugar solo" deja ver la pantalla de elegir lenguaje de siempre. -->
 
+  <div id="quienEres" class="velo veloSala oculto">
+    <div class="tarjeta tarjetaSala">
+      <h2>¿Quién eres?</h2>
+      <div class="opcionesModo">
+        <button id="btnInvitado" class="botonModo">
+          <img src="assets/personajes/bob_esponja.png" alt=""><b>Invitado</b><small>Quiero jugar</small>
+        </button>
+        <button id="btnProfe" class="botonModo">
+          <img src="assets/personajes/karen.png" alt=""><b>Profe (admin)</b><small>Crear salas y ver el ranking</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="modoJuego" class="velo veloSala oculto">
     <div class="tarjeta tarjetaSala">
       <h2>¿Cómo quieres jugar?</h2>
@@ -204,6 +218,7 @@
       </div>
       <p id="avisoSala" class="avisoSala oculto"></p>
       <p id="mejorMarca" class="notaSala"></p>
+      <div class="botonesSala"><button id="btnVolverQuien" class="secundario">Volver</button></div>
     </div>
   </div>
 

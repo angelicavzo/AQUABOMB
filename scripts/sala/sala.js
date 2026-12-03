@@ -14,11 +14,18 @@
 
   // Sesión de sala actual. fase: "espera" | "jugando" | "resultado"
   let sesion = null;
-  const PANTALLAS = ["modoJuego", "entrarSala", "salaEspera", "resultadoSala"];
+  const PANTALLAS = ["quienEres", "modoJuego", "entrarSala", "salaEspera", "resultadoSala"];
   function mostrar(id) { PANTALLAS.forEach(p => $(p).classList.toggle("oculto", p !== id)); }
   function avisar(texto, tipo = "error") { $("avisoSala").textContent = texto; $("avisoSala").dataset.tipo = tipo; $("avisoSala").classList.toggle("oculto", !texto); }
 
-  // ---------- 1. Elegir modo (aparece después del PLAY) ----------
+  // ---------- 0. ¿Quién eres? (aparece después del PLAY): invitado o profe ----------
+  // El panel del profe es admin.html, en el mismo sitio. Que cualquiera vea el botón no es un problema:
+  // sin una cuenta de la lista admins/ no puede hacer nada (lo impiden las reglas de la base de datos).
+  $("btnInvitado").onclick = () => mostrarModo();
+  $("btnProfe").onclick = () => { location.href = "admin.html"; };
+  $("btnVolverQuien").onclick = () => mostrar("quienEres");
+
+  // ---------- 1. Elegir modo (solo o sala) ----------
   function mostrarModo(aviso = "", tipo = "error") {
     const mejor = cargar(CLAVE_MEJOR);
     $("mejorMarca").textContent = mejor
@@ -28,7 +35,7 @@
     mostrar("modoJuego");
   }
   const btnPlay = $("btnPlaySplash");
-  if (btnPlay) btnPlay.addEventListener("click", () => { if (!sesion) mostrarModo(); });
+  if (btnPlay) btnPlay.addEventListener("click", () => { if (!sesion) mostrar("quienEres"); });
 
   $("btnJugarSolo").onclick = () => mostrar(null);     // debajo queda "Elige tu lenguaje", como siempre
   $("btnEntrarSala").onclick = () => {

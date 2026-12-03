@@ -157,3 +157,5 @@ body.admin { display: block; overflow: auto; min-height: 100%; padding-bottom: 3
 @media (max-width: 900px) { #panelAdmin { flex-direction: column; } .columnaAdmin { width: 100%; } }
 td:has(.barraModulos), td:has(.barraPorcentaje) { white-space: nowrap; }
 .avisoSala[data-tipo="info"] { background: #dff1ff; color: var(--tinta); border-color: #5c8fc9; }
+.volverJuego { font: 400 16px var(--fuente-titulo); color: var(--tinta); background: #bfe6ff; padding: 6px 14px; border-radius: 10px; text-decoration: none; box-shadow: 0 3px 0 var(--tinta); }
+.volverJuego:hover { filter: brightness(1.08); }

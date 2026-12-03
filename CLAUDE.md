@@ -48,7 +48,9 @@ Objetivo: presentar el juego a un grupo de estudiantes. Cada uno, en su PC y con
 
 ### 1. Dos modos en la pantalla de inicio
 
-Después del PLAY:
+Después del PLAY aparece **¿Quién eres?**: **Invitado** (va a elegir modo) o **Profe (admin)** (abre `admin.html`, que tiene un botón para volver al juego). Así todo entra por un solo link. Decisión de Angélica (2026-12-02).
+
+Como invitado:
 
 - **Jugar solo**: igual que hoy. Retos al azar (`Math.random()`), puede repetir cuantas veces quiera, no se conecta a internet ni entra a ningún ranking. Opcional: guardar su mejor marca en `localStorage`.
 - **Entrar a sala**: pide código, nombre y personaje. Ver los puntos siguientes.
@@ -107,7 +109,7 @@ En la tabla se muestran por separado módulos, tiempo usado, errores, pistas y t
 
 ### 8. Panel de administrador (`admin.html`)
 
-Es una página aparte, que no se enlaza desde el juego.
+Es una página aparte del mismo sitio. Se entra desde el botón **Profe (admin)** del juego (o directo con `.../admin.html`).
 
 - **Crear sala**: nombre del grupo (por ejemplo "Grupo 1 - Ing. Sistemas") y lenguaje (Python o C). Genera un código de 5 letras único (comprobar que no exista) usando un alfabeto sin I ni O, para que no se confundan con 1 y 0. También genera la semilla.
 - Muestra el código en grande para proyectarlo.
@@ -189,7 +191,7 @@ salas/
 
 ### 12. Publicación
 
-El juego se publica en **Netlify** para que cada estudiante solo abra una URL. `admin.html` queda en el mismo sitio (por ejemplo `.../admin.html`) pero no se enlaza desde el juego. Que alguien encuentre la página no es un problema: sin una cuenta de la lista `admins/` no puede hacer nada.
+El juego se publica en **Netlify** para que cada estudiante solo abra una URL. `admin.html` queda en el mismo sitio y se llega desde el botón **Profe (admin)**. Que cualquiera vea ese botón no es un problema: sin una cuenta de la lista `admins/` no puede hacer nada.
 
 - La carpeta del proyecto tiene el `venv` y archivos que no deben subirse. Crear un script `preparar_publicacion.py` (se corre con el Python del `venv`) que copie a una carpeta `publicar/` solo lo que necesita el juego: `index.html`, `admin.html`, los `.css`, `play.js`, `scripts/` (sin `.py`) y `assets/`. Sin `venv/`, `CLAUDE.md`, `*.pdf`, `*.py` ni `database.rules.json`.
 - Publicar arrastrando la carpeta `publicar/` a Netlify (app.netlify.com → Sites → Deploy manually), o con la CLI de Netlify (`npx netlify-cli deploy --dir=publicar --prod`) si Angélica prefiere que lo haga Claude.
